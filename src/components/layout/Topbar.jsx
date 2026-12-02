@@ -31,16 +31,9 @@ export default function Topbar({
             <h1 className="text-xl sm:text-2xl font-bold tracking-tight text-[var(--text-primary)] truncate">
               {title}
             </h1>
-            <span className="hidden md:inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-xs font-semibold bg-emerald-500/15 text-emerald-400 border border-emerald-500/25">
-              <Radio className="w-3.5 h-3.5" />
-              3,200 FPS Dual-Vision
-            </span>
+            
           </div>
-          {subtitle && (
-            <p className="text-sm text-[var(--text-muted)] truncate hidden sm:block">
-              {subtitle}
-            </p>
-          )}
+        
         </div>
       </div>
 
