@@ -11,6 +11,9 @@ import {
   Trophy,
   ShieldCheck,
   Clock,
+  Camera,
+  Sun,
+  User,
 } from 'lucide-react';
 import { CategoryValuationChart } from '../charts/Charts';
 
@@ -25,20 +28,23 @@ export default function OverviewView({
   onOpenRecordSettlement,
 }) {
   const totalRevenue = orders.reduce((sum, o) => sum + Number(o.amount || 0), 0);
+  const paidRevenue = orders
+    .filter((o) => o.status === 'Paid')
+    .reduce((sum, o) => sum + Number(o.amount || 0), 0);
   const unreadInquiries = inquiries.filter((i) => i.status === 'Unread');
   const activeBaysCount = bays.filter((b) => b.status === 'Active Session').length;
+  const calibratingBaysCount = bays.filter((b) => b.status === 'Calibrating').length;
+  const availableBaysCount = Math.max(bays.length - activeBaysCount - calibratingBaysCount, 0);
+  const bayUtilizationPct = bays.length > 0 ? Math.round((activeBaysCount / bays.length) * 100) : 0;
 
-  // Group catalog valuation by category
-  const categoryMap = ['Studios', 'Monitors', 'Bays', 'Gear'].map((cat) => {
-    const items = products.filter((p) => p.category === cat);
-    const totalVal = items.reduce(
-      (sum, p) => sum + p.price * (p.stock > 100 ? 10 : Math.max(p.stock, 1)),
-      0
-    );
+  // Group actual order revenue by category
+  const categorySales = ['Studios', 'Monitors', 'Bays', 'Gear'].map((cat) => {
+    const catOrders = orders.filter((o) => o.category === cat);
+    const totalSales = catOrders.reduce((sum, o) => sum + Number(o.amount || 0), 0);
     return {
       label: cat,
-      value: Math.round(totalVal),
-      count: items.length,
+      value: Math.round(totalSales),
+      count: catOrders.length,
     };
   });
 
@@ -145,34 +151,38 @@ export default function OverviewView({
         })}
       </div>
 
-      {/* Row 2: Valuation Chart (8 cols) + Latest Inquiries (4 cols) */}
+      {/* Row 2: Live Studio Bays & Telemetry (8 cols) + Latest Inquiries (4 cols) */}
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-5">
-        {/* Catalog Valuation Bar Chart */}
+        {/* Revenue by Category Bar Chart */}
         <div className="lg:col-span-8 glass-card rounded-2xl p-5 sm:p-6 flex flex-col justify-between">
           <div className="flex flex-wrap items-start justify-between gap-3 mb-2">
             <div>
               <h2 className="text-base sm:text-lg font-bold tracking-wide uppercase text-[var(--text-primary)]">
-                CATALOG VALUATION BY CATEGORY
+                REVENUE BY CATEGORY
               </h2>
               <p className="text-sm text-[var(--text-muted)] mt-0.5">
-                Total hardware &amp; studio inventory value across Pro Shop categories
+                Actual order &amp; settlement revenue across Pro Shop categories
               </p>
             </div>
             <button
-              onClick={() => onNavigate('pro-shop')}
+              onClick={() => onNavigate('orders')}
               className="glass-btn glass-btn-secondary px-3.5 py-2 text-sm"
             >
-              View Catalog
+              View Orders
               <ArrowRight className="w-4 h-4" />
             </button>
           </div>
 
-          <CategoryValuationChart data={categoryMap} />
+          <CategoryValuationChart
+            data={categorySales}
+            unitSingular="order"
+            unitPlural="orders"
+          />
 
           <div className="mt-4 pt-3.5 border-t border-[var(--border-subtle)] flex flex-wrap items-center justify-between gap-2 text-sm text-[var(--text-muted)]">
-            <span>Real-time Pro Shop &amp; Studio inventory feed</span>
+            <span>Total across {orders.length} studio &amp; Pro Shop orders</span>
             <span className="font-semibold text-[var(--text-secondary)]">
-              Sensor Status: Calibrated &amp; Audited
+              Settled (Paid): ${paidRevenue.toLocaleString()}
             </span>
           </div>
         </div>
@@ -210,11 +220,10 @@ export default function OverviewView({
                       {inq.sender}
                     </span>
                     <span
-                      className={`px-2.5 py-0.5 rounded-full text-xs font-bold border shrink-0 ${
-                        inq.status === 'Unread'
-                          ? 'bg-red-500/15 text-red-400 border-red-500/25'
-                          : 'bg-emerald-500/15 text-emerald-400 border-emerald-500/25'
-                      }`}
+                      className={`px-2.5 py-0.5 rounded-full text-xs font-bold border shrink-0 ${inq.status === 'Unread'
+                        ? 'bg-red-500/15 text-red-400 border-red-500/25'
+                        : 'bg-emerald-500/15 text-emerald-400 border-emerald-500/25'
+                        }`}
                     >
                       {inq.status}
                     </span>
