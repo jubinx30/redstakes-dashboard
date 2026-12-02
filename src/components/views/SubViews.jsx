@@ -371,7 +371,7 @@ export function ProShopView({
       {/* Right Slide-Over Drawer for Product Inspection & Editing */}
       {selectedProduct && (
         <SideDrawer
-          badge={isEditing ? 'EDIT PRODUCT' : `ITEM ${selectedProduct._itemNum}`}
+          badge={isEditing ? null : `ITEM ${selectedProduct._itemNum}`}
           subtitleBadge={
             isEditing
               ? `Item ${selectedProduct._itemNum}`
@@ -2769,7 +2769,7 @@ export function CouponsView({
             <button
               key={st}
               onClick={() => setStatusFilter(st)}
-              className={`px-3.5 py-1.5 rounded-xl text-xs font-semibold cursor-pointer ${statusFilter === st ? 'glass-btn-primary' : 'glass-btn-secondary'
+              className={`px-3.5 py-1.5 rounded-xl text-sm font-semibold cursor-pointer ${statusFilter === st ? 'glass-btn-primary' : 'glass-btn-secondary'
                 }`}
             >
               {st}
@@ -2779,9 +2779,9 @@ export function CouponsView({
 
         <button
           onClick={onOpenAddCoupon}
-          className="glass-btn glass-btn-primary px-3.5 py-2 text-xs"
+          className="glass-btn glass-btn-primary px-4 py-2 text-sm"
         >
-          <Plus className="w-3.5 h-3.5" />
+          <Plus className="w-4 h-4" />
           Create Coupon
         </button>
       </div>

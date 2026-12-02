@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import { Routes, Route, Navigate, useLocation, useNavigate } from 'react-router-dom';
-import { X } from 'lucide-react';
+import { Check, X } from 'lucide-react';
 import Sidebar from './components/layout/Sidebar';
 import Topbar from './components/layout/Topbar';
 import SignInView from './components/auth/SignInView';
@@ -13,6 +13,7 @@ import {
   OrdersView,
   PaymentsView,
   InquiriesView,
+  SideDrawer,
 } from './components/views/SubViews';
 import {
   ADMIN_USER,
@@ -440,92 +441,94 @@ export default function App() {
         </main>
       </div>
 
-      {/* Modal: Add Pro Shop Product */}
+      {/* Right Slide-Over Drawer: Add Pro Shop Product */}
       {showAddProductModal && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/70 backdrop-blur-md">
-          <div className="w-full max-w-md glass-card rounded-2xl p-5 relative">
-            <button
-              onClick={() => setShowAddProductModal(false)}
-              className="absolute top-4 right-4 p-1.5 rounded-lg text-[var(--text-muted)] hover:text-[var(--text-primary)] hover:bg-white/10 cursor-pointer"
-            >
-              <X className="w-4 h-4" />
-            </button>
-            <h3 className="text-base font-bold text-[var(--text-primary)] mb-1">
-              Add Pro Shop Product
-            </h3>
-            <p className="text-xs text-[var(--text-muted)] mb-4">
-              Catalog a new simulator studio, launch monitor, enclosure or gear item.
-            </p>
-            <form onSubmit={handleCreateProduct} className="space-y-3">
+        <SideDrawer
+          badge="NEW PRODUCT"
+          subtitleBadge="PRO SHOP CATALOG"
+          title="Add Pro Shop Product"
+          subtitle="Catalog a new simulator studio, launch monitor, enclosure or gear item."
+          onClose={() => setShowAddProductModal(false)}
+          footer={
+            <>
+              <button
+                type="button"
+                onClick={() => setShowAddProductModal(false)}
+                className="glass-btn glass-btn-secondary px-4 py-2 text-sm"
+              >
+                Cancel
+              </button>
+              <button
+                type="submit"
+                form="add-product-form"
+                className="glass-btn glass-btn-primary px-4 py-2 text-sm"
+              >
+                <Check className="w-3.5 h-3.5" />
+                Save to Catalog
+              </button>
+            </>
+          }
+        >
+          <form id="add-product-form" onSubmit={handleCreateProduct} className="space-y-4">
+            <div className="text-xs font-bold tracking-wider uppercase text-[var(--text-primary)]">
+              PRODUCT INFORMATION
+            </div>
+            <div>
+              <label className="block text-xs font-bold uppercase text-[var(--text-muted)] mb-1">
+                Product Title *
+              </label>
+              <input
+                type="text"
+                required
+                value={newProdTitle}
+                onChange={(e) => setNewProdTitle(e.target.value)}
+                placeholder="e.g. RSG Pro Studio | Tour Bay"
+                className="w-full px-3.5 py-2 rounded-xl glass-elevated text-sm text-[var(--text-primary)] focus:outline-none"
+              />
+            </div>
+            <div className="grid grid-cols-2 gap-3">
               <div>
-                <label className="block text-xs font-semibold text-[var(--text-secondary)] mb-1">
-                  Product Title
+                <label className="block text-xs font-bold uppercase text-[var(--text-muted)] mb-1">
+                  Category *
                 </label>
-                <input
-                  type="text"
-                  required
-                  value={newProdTitle}
-                  onChange={(e) => setNewProdTitle(e.target.value)}
-                  placeholder="e.g. RSG Pro Studio | Tour Bay"
+                <select
+                  value={newProdCat}
+                  onChange={(e) => setNewProdCat(e.target.value)}
                   className="w-full px-3 py-2 rounded-xl glass-elevated text-sm text-[var(--text-primary)] focus:outline-none"
-                />
-              </div>
-              <div className="grid grid-cols-2 gap-3">
-                <div>
-                  <label className="block text-xs font-semibold text-[var(--text-secondary)] mb-1">
-                    Category
-                  </label>
-                  <select
-                    value={newProdCat}
-                    onChange={(e) => setNewProdCat(e.target.value)}
-                    className="w-full px-3 py-2 rounded-xl glass-elevated text-sm text-[var(--text-primary)] focus:outline-none"
-                  >
-                    <option value="Studios">Studios</option>
-                    <option value="Monitors">Monitors</option>
-                    <option value="Bays">Bays</option>
-                    <option value="Gear">Gear</option>
-                  </select>
-                </div>
-                <div>
-                  <label className="block text-xs font-semibold text-[var(--text-secondary)] mb-1">
-                    Price (USD)
-                  </label>
-                  <input
-                    type="number"
-                    required
-                    value={newProdPrice}
-                    onChange={(e) => setNewProdPrice(e.target.value)}
-                    className="w-full px-3 py-2 rounded-xl glass-elevated text-sm text-[var(--text-primary)] focus:outline-none"
-                  />
-                </div>
+                >
+                  <option value="Studios">Studios</option>
+                  <option value="Monitors">Monitors</option>
+                  <option value="Bays">Bays</option>
+                  <option value="Gear">Gear</option>
+                </select>
               </div>
               <div>
-                <label className="block text-xs font-semibold text-[var(--text-secondary)] mb-1">
-                  Initial Stock Units
+                <label className="block text-xs font-bold uppercase text-[var(--text-muted)] mb-1">
+                  Price (USD) *
                 </label>
                 <input
                   type="number"
                   required
-                  value={newProdStock}
-                  onChange={(e) => setNewProdStock(e.target.value)}
-                  className="w-full px-3 py-2 rounded-xl glass-elevated text-sm text-[var(--text-primary)] focus:outline-none"
+                  value={newProdPrice}
+                  onChange={(e) => setNewProdPrice(e.target.value)}
+                  className="w-full px-3 py-2 rounded-xl glass-elevated text-sm font-mono-tech text-[var(--text-primary)] focus:outline-none"
                 />
               </div>
-              <div className="pt-2 flex justify-end gap-2">
-                <button
-                  type="button"
-                  onClick={() => setShowAddProductModal(false)}
-                  className="glass-btn glass-btn-secondary px-3.5 py-2 text-xs"
-                >
-                  Cancel
-                </button>
-                <button type="submit" className="glass-btn glass-btn-primary px-3.5 py-2 text-xs">
-                  Save to Catalog
-                </button>
-              </div>
-            </form>
-          </div>
-        </div>
+            </div>
+            <div>
+              <label className="block text-xs font-bold uppercase text-[var(--text-muted)] mb-1">
+                Initial Stock Units *
+              </label>
+              <input
+                type="number"
+                required
+                value={newProdStock}
+                onChange={(e) => setNewProdStock(e.target.value)}
+                className="w-full px-3.5 py-2 rounded-xl glass-elevated text-sm font-mono-tech text-[var(--text-primary)] focus:outline-none"
+              />
+            </div>
+          </form>
+        </SideDrawer>
       )}
 
       {/* Modal: Create Promo Coupon */}
@@ -731,120 +734,122 @@ export default function App() {
         </div>
       )}
 
-      {/* Modal: Add Red Stakes User */}
+      {/* Right Slide-Over Drawer: Add Red Stakes User */}
       {showAddUserModal && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/70 backdrop-blur-md">
-          <div className="w-full max-w-md glass-card rounded-2xl p-5 relative">
-            <button
-              onClick={() => setShowAddUserModal(false)}
-              className="absolute top-4 right-4 p-1.5 rounded-lg text-[var(--text-muted)] hover:text-[var(--text-primary)] hover:bg-white/10 cursor-pointer"
-            >
-              <X className="w-4 h-4" />
-            </button>
-            <h3 className="text-base font-bold text-[var(--text-primary)] mb-1">
-              Add Red Stakes Member
-            </h3>
-            <p className="text-xs text-[var(--text-muted)] mb-4">
-              Provision a golfer, studio owner, swing coach, or admin account with role-based access.
-            </p>
-            <form onSubmit={handleCreateUser} className="space-y-3">
+        <SideDrawer
+          badge="NEW MEMBER"
+          subtitleBadge="USERS & ACCESS"
+          title="Add Red Stakes Member"
+          subtitle="Provision a golfer, studio owner, swing coach, or admin account with role-based access."
+          onClose={() => setShowAddUserModal(false)}
+          footer={
+            <>
+              <button
+                type="button"
+                onClick={() => setShowAddUserModal(false)}
+                className="glass-btn glass-btn-secondary px-4 py-2 text-sm"
+              >
+                Cancel
+              </button>
+              <button
+                type="submit"
+                form="add-user-form"
+                className="glass-btn glass-btn-primary px-4 py-2 text-sm"
+              >
+                <Check className="w-3.5 h-3.5" />
+                Create User
+              </button>
+            </>
+          }
+        >
+          <form id="add-user-form" onSubmit={handleCreateUser} className="space-y-4">
+            <div className="text-xs font-bold tracking-wider uppercase text-[var(--text-primary)]">
+              MEMBER INFORMATION
+            </div>
+            <div>
+              <label className="block text-xs font-bold uppercase text-[var(--text-muted)] mb-1">
+                Full Name *
+              </label>
+              <input
+                type="text"
+                required
+                value={newUserName}
+                onChange={(e) => setNewUserName(e.target.value)}
+                placeholder="e.g. Jordan Mercer"
+                className="w-full px-3.5 py-2 rounded-xl glass-elevated text-sm text-[var(--text-primary)] focus:outline-none"
+              />
+            </div>
+            <div>
+              <label className="block text-xs font-bold uppercase text-[var(--text-muted)] mb-1">
+                Email Address *
+              </label>
+              <input
+                type="email"
+                required
+                value={newUserEmail}
+                onChange={(e) => setNewUserEmail(e.target.value)}
+                placeholder="jordan@redstakesgolf.com"
+                className="w-full px-3.5 py-2 rounded-xl glass-elevated text-sm text-[var(--text-primary)] focus:outline-none"
+              />
+            </div>
+            <div className="grid grid-cols-2 gap-3">
               <div>
-                <label className="block text-xs font-semibold text-[var(--text-secondary)] mb-1">
-                  Full Name
+                <label className="block text-xs font-bold uppercase text-[var(--text-muted)] mb-1">
+                  Role
+                </label>
+                <select
+                  value={newUserRole}
+                  onChange={(e) => setNewUserRole(e.target.value)}
+                  className="w-full px-3 py-2 rounded-xl glass-elevated text-sm text-[var(--text-primary)] focus:outline-none"
+                >
+                  {Object.keys(ROLE_PERMISSIONS).map((r) => (
+                    <option key={r} value={r} className="bg-[var(--bg-card-solid)]">
+                      {r}
+                    </option>
+                  ))}
+                </select>
+              </div>
+              <div>
+                <label className="block text-xs font-bold uppercase text-[var(--text-muted)] mb-1">
+                  Handicap Index
                 </label>
                 <input
                   type="text"
-                  required
-                  value={newUserName}
-                  onChange={(e) => setNewUserName(e.target.value)}
-                  placeholder="e.g. Jordan Mercer"
+                  value={newUserHandicap}
+                  onChange={(e) => setNewUserHandicap(e.target.value)}
+                  placeholder="4.2"
+                  className="w-full px-3 py-2 rounded-xl glass-elevated text-sm font-mono-tech text-[var(--text-primary)] focus:outline-none"
+                />
+              </div>
+            </div>
+            <div className="grid grid-cols-2 gap-3">
+              <div>
+                <label className="block text-xs font-bold uppercase text-[var(--text-muted)] mb-1">
+                  Club Tier / Hardware
+                </label>
+                <input
+                  type="text"
+                  value={newUserTier}
+                  onChange={(e) => setNewUserTier(e.target.value)}
+                  placeholder="RSG Club Lifetime"
                   className="w-full px-3 py-2 rounded-xl glass-elevated text-sm text-[var(--text-primary)] focus:outline-none"
                 />
               </div>
               <div>
-                <label className="block text-xs font-semibold text-[var(--text-secondary)] mb-1">
-                  Email Address
+                <label className="block text-xs font-bold uppercase text-[var(--text-muted)] mb-1">
+                  Home Studio / Bay
                 </label>
                 <input
-                  type="email"
-                  required
-                  value={newUserEmail}
-                  onChange={(e) => setNewUserEmail(e.target.value)}
-                  placeholder="jordan@redstakesgolf.com"
+                  type="text"
+                  value={newUserStudio}
+                  onChange={(e) => setNewUserStudio(e.target.value)}
+                  placeholder="Bay 01 • Detroit Metro"
                   className="w-full px-3 py-2 rounded-xl glass-elevated text-sm text-[var(--text-primary)] focus:outline-none"
                 />
               </div>
-              <div className="grid grid-cols-2 gap-3">
-                <div>
-                  <label className="block text-xs font-semibold text-[var(--text-secondary)] mb-1">
-                    Role
-                  </label>
-                  <select
-                    value={newUserRole}
-                    onChange={(e) => setNewUserRole(e.target.value)}
-                    className="w-full px-3 py-2 rounded-xl glass-elevated text-sm text-[var(--text-primary)] focus:outline-none"
-                  >
-                    {Object.keys(ROLE_PERMISSIONS).map((r) => (
-                      <option key={r} value={r} className="bg-[var(--bg-card-solid)]">
-                        {r}
-                      </option>
-                    ))}
-                  </select>
-                </div>
-                <div>
-                  <label className="block text-xs font-semibold text-[var(--text-secondary)] mb-1">
-                    Handicap Index
-                  </label>
-                  <input
-                    type="text"
-                    value={newUserHandicap}
-                    onChange={(e) => setNewUserHandicap(e.target.value)}
-                    placeholder="4.2"
-                    className="w-full px-3 py-2 rounded-xl glass-elevated text-sm text-[var(--text-primary)] focus:outline-none"
-                  />
-                </div>
-              </div>
-              <div className="grid grid-cols-2 gap-3">
-                <div>
-                  <label className="block text-xs font-semibold text-[var(--text-secondary)] mb-1">
-                    Club Tier / Hardware
-                  </label>
-                  <input
-                    type="text"
-                    value={newUserTier}
-                    onChange={(e) => setNewUserTier(e.target.value)}
-                    placeholder="RSG Club Lifetime"
-                    className="w-full px-3 py-2 rounded-xl glass-elevated text-sm text-[var(--text-primary)] focus:outline-none"
-                  />
-                </div>
-                <div>
-                  <label className="block text-xs font-semibold text-[var(--text-secondary)] mb-1">
-                    Home Studio / Bay
-                  </label>
-                  <input
-                    type="text"
-                    value={newUserStudio}
-                    onChange={(e) => setNewUserStudio(e.target.value)}
-                    placeholder="Bay 01 • Detroit Metro"
-                    className="w-full px-3 py-2 rounded-xl glass-elevated text-sm text-[var(--text-primary)] focus:outline-none"
-                  />
-                </div>
-              </div>
-              <div className="pt-2 flex justify-end gap-2">
-                <button
-                  type="button"
-                  onClick={() => setShowAddUserModal(false)}
-                  className="glass-btn glass-btn-secondary px-3.5 py-2 text-xs"
-                >
-                  Cancel
-                </button>
-                <button type="submit" className="glass-btn glass-btn-primary px-3.5 py-2 text-xs">
-                  Create User
-                </button>
-              </div>
-            </form>
-          </div>
-        </div>
+            </div>
+          </form>
+        </SideDrawer>
       )}
     </div>
   );
