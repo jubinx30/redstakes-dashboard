@@ -16,6 +16,7 @@ import {
   CreditCard,
   Search,
   MoreVertical,
+  MoreHorizontal,
   X,
   Pencil,
   Eye,
@@ -24,6 +25,10 @@ import {
   Link2,
   Check,
   Tag,
+  LayoutGrid,
+  List,
+  Download,
+  Package,
 } from 'lucide-react';
 import { ImpactRadarSVG } from '../charts/Charts';
 import { RSG_CLUB_TIERS, RSG_POLICIES } from '../../data/dashboardData';
@@ -38,6 +43,8 @@ export function ProShopView({
   const [localSearch, setLocalSearch] = useState('');
   const [category, setCategory] = useState('All');
   const [stockFilter, setStockFilter] = useState('All');
+  const [viewMode, setViewMode] = useState('grid');
+  const [selectedIds, setSelectedIds] = useState([]);
   const [openMenuId, setOpenMenuId] = useState(null);
   const [selectedProduct, setSelectedProduct] = useState(null);
   const [isEditing, setIsEditing] = useState(false);
@@ -154,45 +161,150 @@ export function ProShopView({
 
   const handleDelete = (productId) => {
     setOpenMenuId(null);
+    setSelectedIds((prev) => prev.filter((id) => id !== productId));
     if (selectedProduct?.id === productId) {
       closeDrawer();
     }
     onDeleteProduct(productId);
   };
 
-  return (
-    <div className="space-y-5">
-      {/* Header Row matching Highlander */}
-      <div className="flex flex-wrap items-center justify-between gap-3">
-        <div>
-          <h2 className="text-xl sm:text-2xl font-bold text-[var(--text-primary)]">
-            Product Catalog
-          </h2>
-          <p className="text-sm text-[var(--text-muted)] mt-0.5">
-            Manage RSG simulators, launch monitors, impact enclosures, pricing, and Pro Shop listings.
-          </p>
-        </div>
+  const allFilteredSelected =
+    filtered.length > 0 && filtered.every((p) => selectedIds.includes(p.id));
 
+  const toggleSelectAll = () => {
+    if (allFilteredSelected) {
+      const filteredSet = new Set(filtered.map((p) => p.id));
+      setSelectedIds((prev) => prev.filter((id) => !filteredSet.has(id)));
+    } else {
+      setSelectedIds((prev) => Array.from(new Set([...prev, ...filtered.map((p) => p.id)])));
+    }
+  };
+
+  const toggleSelectOne = (productId) => {
+    setSelectedIds((prev) =>
+      prev.includes(productId) ? prev.filter((id) => id !== productId) : [...prev, productId]
+    );
+  };
+
+  const handleExportCsv = () => {
+    const rowsToExport =
+      selectedIds.length > 0 ? filtered.filter((p) => selectedIds.includes(p.id)) : filtered;
+    const headers = ['Item #', 'Title', 'Category', 'Item Code', 'Price', 'Stock', 'Status'];
+    const csvLines = [
+      headers.join(','),
+      ...rowsToExport.map((p) =>
+        [
+          p._itemNum,
+          `"${String(p.title || '').replace(/"/g, '""')}"`,
+          p.category,
+          p._itemCode,
+          Number(p.price || 0).toFixed(2),
+          p.stock >= 500 ? 'Unlimited' : p.stock,
+          p.stock <= 5 ? 'Low Stock' : 'Active',
+        ].join(',')
+      ),
+    ];
+    const blob = new Blob([csvLines.join('\n')], { type: 'text/csv;charset=utf-8;' });
+    const url = URL.createObjectURL(blob);
+    const link = document.createElement('a');
+    link.href = url;
+    link.download = 'red-stakes-products.csv';
+    link.click();
+    URL.revokeObjectURL(url);
+  };
+
+  const renderActionMenu = (product, positionClass = 'top-9') => (
+    <>
+      <div
+        onClick={(e) => {
+          e.stopPropagation();
+          setOpenMenuId(null);
+        }}
+        className="fixed inset-0 z-30"
+      />
+      <div
+        onClick={(e) => e.stopPropagation()}
+        className={`absolute right-0 ${positionClass} z-40 w-44 rounded-xl bg-[var(--bg-card-solid)] border border-[var(--border-strong)] shadow-2xl py-1.5 text-left`}
+      >
         <button
-          onClick={onOpenAddProduct}
-          className="glass-btn glass-btn-primary px-4 py-2 text-sm"
+          type="button"
+          onClick={(e) => {
+            e.stopPropagation();
+            openDrawer(product, false);
+          }}
+          className="w-full px-3.5 py-2 text-xs font-medium text-[var(--text-primary)] hover:bg-black/5 dark:hover:bg-white/10 flex items-center gap-2.5 cursor-pointer"
         >
-          <Plus className="w-4 h-4" />
-          Add Product
+          <Eye className="w-3.5 h-3.5 text-[var(--text-muted)]" />
+          View Details
+        </button>
+        <button
+          type="button"
+          onClick={(e) => {
+            e.stopPropagation();
+            openDrawer(product, true);
+          }}
+          className="w-full px-3.5 py-2 text-xs font-medium text-[var(--text-primary)] hover:bg-black/5 dark:hover:bg-white/10 flex items-center gap-2.5 cursor-pointer"
+        >
+          <Pencil className="w-3.5 h-3.5 text-[var(--text-muted)]" />
+          Edit Product
+        </button>
+        <div className="my-1 border-t border-[var(--border-subtle)]" />
+        <button
+          type="button"
+          onClick={(e) => {
+            e.stopPropagation();
+            handleDelete(product.id);
+          }}
+          className="w-full px-3.5 py-2 text-xs font-semibold text-red-500 hover:bg-red-500/10 flex items-center gap-2.5 cursor-pointer"
+        >
+          <Trash2 className="w-3.5 h-3.5" />
+          Delete
         </button>
       </div>
+    </>
+  );
 
-      {/* Main Table Card */}
-      <div className="glass-card rounded-2xl overflow-hidden">
-        {/* Filter Bar */}
-        <div className="p-4 border-b border-[var(--border-subtle)] flex flex-wrap items-center gap-3">
-          <div className="relative flex-1 min-w-[220px]">
+  return (
+    <div className="space-y-4">
+      {/* Header Row */}
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        <div className="flex items-center gap-3">
+          <div>
+           
+          </div>
+        </div>
+      </div>
+
+      {/* Search, Filters, View Toggle & Export Bar */}
+      <div className="glass-card rounded-2xl p-3.5 flex flex-wrap items-center justify-between gap-3">
+        <div className="flex flex-wrap items-center gap-2.5 flex-1 min-w-[260px]">
+          <button
+            type="button"
+            onClick={toggleSelectAll}
+            disabled={filtered.length === 0}
+            className={`inline-flex items-center gap-2 px-2.5 py-2 rounded-xl text-sm font-medium transition-colors whitespace-nowrap cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed ${
+              allFilteredSelected
+                ? 'text-[var(--text-primary)] bg-black/5 dark:bg-white/10'
+                : 'text-[var(--text-muted)] hover:text-[var(--text-primary)] hover:bg-black/5 dark:hover:bg-white/5'
+            }`}
+          >
+            <input
+              type="checkbox"
+              checked={allFilteredSelected}
+              readOnly
+              tabIndex={-1}
+              className="w-4 h-4 rounded border-[var(--border-strong)] accent-red-600 pointer-events-none"
+            />
+            <span>{selectedIds.length > 0 ? `${selectedIds.length} selected` : 'Select all'}</span>
+          </button>
+
+          <div className="relative flex-1 min-w-[220px] max-w-sm">
             <Search className="w-4 h-4 text-[var(--text-muted)] absolute left-3.5 top-1/2 -translate-y-1/2" />
             <input
               type="text"
               value={localSearch}
               onChange={(e) => setLocalSearch(e.target.value)}
-              placeholder="Search products by title, item #, item code, category..."
+              placeholder="Search by product name, SKU, item #..."
               className="w-full pl-9 pr-3.5 py-2 rounded-xl glass-elevated text-sm text-[var(--text-primary)] placeholder:text-[var(--text-muted)] focus:outline-none"
             />
           </div>
@@ -220,153 +332,278 @@ export function ProShopView({
           </select>
         </div>
 
-        {/* Tabular Product List */}
-        <div className="overflow-x-auto">
-          <table className="w-full text-left border-collapse">
-            <thead>
-              <tr className="border-b border-[var(--border-subtle)] text-xs font-bold tracking-wider text-[var(--text-muted)] uppercase">
-                <th className="py-3 px-4">ITEM #</th>
-                <th className="py-3 px-4">PRODUCT NAME</th>
-                <th className="py-3 px-4">CATEGORY</th>
-                <th className="py-3 px-4">ITEM CODE</th>
-                <th className="py-3 px-4">PRICE</th>
-                <th className="py-3 px-4">INVENTORY STOCK</th>
-                <th className="py-3 px-4">STATUS</th>
-                <th className="py-3 px-4 text-right">ACTIONS</th>
-              </tr>
-            </thead>
-            <tbody className="divide-y divide-[var(--border-subtle)] text-sm sm:text-[15px]">
-              {filtered.map((product, idx) => (
-                <tr
-                  key={product.id}
-                  onClick={() => openDrawer(product)}
-                  className="hover:bg-black/[0.03] dark:hover:bg-white/[0.03] transition-colors cursor-pointer"
-                >
-                  <td className="py-3.5 px-4 font-mono-tech font-semibold text-[var(--text-secondary)] whitespace-nowrap">
-                    {product._itemNum}
-                  </td>
+        <div className="flex items-center gap-2">
+          <div className="inline-flex items-center p-1 rounded-xl glass-elevated border border-[var(--border-subtle)]">
+            <button
+              type="button"
+              onClick={() => setViewMode('list')}
+              className={`p-1.5 rounded-lg transition-colors cursor-pointer ${
+                viewMode === 'list'
+                  ? 'bg-[var(--bg-card-solid)] text-[var(--text-primary)] shadow-sm'
+                  : 'text-[var(--text-muted)] hover:text-[var(--text-primary)]'
+              }`}
+              title="List view"
+              aria-label="List view"
+            >
+              <List className="w-4 h-4" />
+            </button>
+            <button
+              type="button"
+              onClick={() => setViewMode('grid')}
+              className={`p-1.5 rounded-lg transition-colors cursor-pointer ${
+                viewMode === 'grid'
+                  ? 'bg-[var(--bg-card-solid)] text-[var(--text-primary)] shadow-sm'
+                  : 'text-[var(--text-muted)] hover:text-[var(--text-primary)]'
+              }`}
+              title="Grid view"
+              aria-label="Grid view"
+            >
+              <LayoutGrid className="w-4 h-4" />
+            </button>
+          </div>
 
-                  <td className="py-3.5 px-4">
-                    <div className="flex items-center gap-3 min-w-[240px]">
-                      <img
-                        src={product.image}
-                        alt={product.title}
-                        className="w-10 h-10 rounded-lg object-cover border border-[var(--border-subtle)] bg-black/10 shrink-0"
-                      />
-                      <div className="min-w-0">
-                        <div className="font-semibold text-[var(--text-primary)] truncate">
-                          {product.title}
-                        </div>
-                        <div className="text-xs text-[var(--text-muted)] truncate">
-                          {product.tagline} • {product.sensorBadge}
-                        </div>
-                      </div>
-                    </div>
-                  </td>
+          <button
+            type="button"
+            onClick={handleExportCsv}
+            className="glass-btn glass-btn-secondary px-3.5 py-2 text-sm"
+          >
+            <Download className="w-4 h-4" />
+            Export
+          </button>
 
-                  <td className="py-3.5 px-4 text-[var(--text-secondary)] whitespace-nowrap">
-                    {product.category}
-                  </td>
-
-                  <td className="py-3.5 px-4 font-mono-tech text-[var(--text-muted)] whitespace-nowrap">
-                    {product._itemCode}
-                  </td>
-
-                  <td className="py-3.5 px-4 font-mono-tech font-bold text-[var(--text-primary)] whitespace-nowrap">
-                    ${Number(product.price).toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
-                  </td>
-
-                  <td className="py-3.5 px-4 font-mono-tech text-amber-600 dark:text-amber-400 font-semibold whitespace-nowrap">
-                    {product.stock >= 500 ? 'Unlimited' : `${product.stock} ${product.stock === 1 ? 'unit' : 'units'}`}
-                  </td>
-
-                  <td className="py-3.5 px-4 whitespace-nowrap">
-                    <span
-                      className={`inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-xs font-semibold border ${product.stock <= 5
-                        ? 'bg-amber-500/15 text-amber-600 dark:text-amber-400 border-amber-500/25'
-                        : 'bg-emerald-500/15 text-emerald-600 dark:text-emerald-400 border-emerald-500/25'
-                        }`}
-                    >
-                      <span className="w-1.5 h-1.5 rounded-full bg-current" />
-                      {product.stock <= 5 ? 'Low Stock' : 'Active'}
-                    </span>
-                  </td>
-
-                  <td className="py-3.5 px-4 text-right whitespace-nowrap">
-                    <div className="relative inline-block">
-                      <button
-                        type="button"
-                        onClick={(e) => {
-                          e.stopPropagation();
-                          setOpenMenuId(openMenuId === product.id ? null : product.id);
-                        }}
-                        className="p-1.5 rounded-lg text-[var(--text-muted)] hover:text-[var(--text-primary)] hover:bg-black/5 dark:hover:bg-white/10 cursor-pointer"
-                        aria-label="Product actions"
-                      >
-                        <MoreVertical className="w-4 h-4" />
-                      </button>
-
-                      {openMenuId === product.id && (
-                        <>
-                          <div
-                            onClick={(e) => {
-                              e.stopPropagation();
-                              setOpenMenuId(null);
-                            }}
-                            className="fixed inset-0 z-30"
-                          />
-                          <div
-                            onClick={(e) => e.stopPropagation()}
-                            className={`absolute right-0 ${filtered.length > 3 && idx >= filtered.length - 2
-                              ? 'bottom-10'
-                              : 'top-10'
-                              } z-40 w-44 rounded-xl bg-[var(--bg-card-solid)] border border-[var(--border-strong)] shadow-2xl py-1.5 text-left`}
-                          >
-                            <button
-                              type="button"
-                              onClick={(e) => {
-                                e.stopPropagation();
-                                openDrawer(product, false);
-                              }}
-                              className="w-full px-3.5 py-2 text-xs font-medium text-[var(--text-primary)] hover:bg-black/5 dark:hover:bg-white/10 flex items-center gap-2.5 cursor-pointer"
-                            >
-                              <Eye className="w-3.5 h-3.5 text-[var(--text-muted)]" />
-                              View Details
-                            </button>
-                            <button
-                              type="button"
-                              onClick={(e) => {
-                                e.stopPropagation();
-                                openDrawer(product, true);
-                              }}
-                              className="w-full px-3.5 py-2 text-xs font-medium text-[var(--text-primary)] hover:bg-black/5 dark:hover:bg-white/10 flex items-center gap-2.5 cursor-pointer"
-                            >
-                              <Pencil className="w-3.5 h-3.5 text-[var(--text-muted)]" />
-                              Edit Product
-                            </button>
-                            <div className="my-1 border-t border-[var(--border-subtle)]" />
-                            <button
-                              type="button"
-                              onClick={(e) => {
-                                e.stopPropagation();
-                                handleDelete(product.id);
-                              }}
-                              className="w-full px-3.5 py-2 text-xs font-semibold text-red-500 hover:bg-red-500/10 flex items-center gap-2.5 cursor-pointer"
-                            >
-                              <Trash2 className="w-3.5 h-3.5" />
-                              Delete
-                            </button>
-                          </div>
-                        </>
-                      )}
-                    </div>
-                  </td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
+          <button
+            type="button"
+            onClick={onOpenAddProduct}
+            className="glass-btn glass-btn-primary px-4 py-2 text-sm"
+          >
+            <Plus className="w-4 h-4" />
+            Add Product
+          </button>
         </div>
       </div>
+
+      {/* Select All Bar (matching reference card layout) */}
+    
+
+      {filtered.length === 0 ? (
+        <div className="glass-card rounded-2xl p-12 text-center">
+          <p className="text-sm font-semibold text-[var(--text-primary)]">No matching products found</p>
+          <p className="text-xs text-[var(--text-muted)] mt-1">
+            Try adjusting your search query, category, or stock status filter.
+          </p>
+        </div>
+      ) : viewMode === 'grid' ? (
+        /* 5-Column Product Card Grid */
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 2xl:grid-cols-5 gap-4">
+          {filtered.map((product) => {
+            const isSelected = selectedIds.includes(product.id);
+            const isLowStock = product.stock <= 5;
+
+            return (
+              <div
+                key={product.id}
+                onClick={() => openDrawer(product)}
+                className={`glass-card rounded-2xl p-3.5 flex flex-col justify-between cursor-pointer hover:border-[var(--border-strong)] transition-all relative ${
+                  isSelected ? 'ring-2 ring-red-500/60 border-red-500/40' : ''
+                }`}
+              >
+                {/* Top Controls: Checkbox + Status + 3-Dot Menu */}
+                <div>
+                  <div className="flex items-center justify-between gap-2 mb-2.5">
+                    <input
+                      type="checkbox"
+                      checked={isSelected}
+                      onClick={(e) => e.stopPropagation()}
+                      onChange={() => toggleSelectOne(product.id)}
+                      aria-label={`Select ${product.title}`}
+                      className="w-4 h-4 rounded border-[var(--border-strong)] accent-red-600 cursor-pointer"
+                    />
+
+                    <div className="flex items-center gap-1.5">
+                      <span
+                        className={`inline-flex items-center px-2 py-0.5 rounded-md text-[10px] font-bold tracking-wider uppercase border ${
+                          isLowStock
+                            ? 'bg-amber-500/15 text-amber-600 dark:text-amber-400 border-amber-500/25'
+                            : 'bg-emerald-500/15 text-emerald-600 dark:text-emerald-400 border-emerald-500/25'
+                        }`}
+                      >
+                        {isLowStock ? 'LOW STOCK' : 'ACTIVE'}
+                      </span>
+
+                      <div className="relative">
+                        <button
+                          type="button"
+                          onClick={(e) => {
+                            e.stopPropagation();
+                            setOpenMenuId(openMenuId === product.id ? null : product.id);
+                          }}
+                          className="p-1 rounded-lg border border-[var(--border-subtle)] text-[var(--text-muted)] hover:text-[var(--text-primary)] hover:bg-black/5 dark:hover:bg-white/10 cursor-pointer"
+                          aria-label="Product actions"
+                        >
+                          <MoreHorizontal className="w-3.5 h-3.5" />
+                        </button>
+
+                        {openMenuId === product.id && renderActionMenu(product, 'top-8')}
+                      </div>
+                    </div>
+                  </div>
+
+                  {/* Product Image Container */}
+                  <div className="relative h-40 rounded-xl bg-white/95 dark:bg-black/25 border border-[var(--border-subtle)] overflow-hidden mb-3">
+                    <img
+                      src={product.image}
+                      alt={product.title}
+                      className="w-full h-full object-cover"
+                    />
+
+                    <div className="absolute bottom-2 left-2 flex flex-wrap gap-1">
+                      {product.badge && (
+                        <span className="px-2 py-0.5 rounded-md bg-amber-500 text-white text-[10px] font-bold tracking-wide uppercase shadow-sm">
+                          {product.badge}
+                        </span>
+                      )}
+                      <span className="px-2 py-0.5 rounded-md bg-emerald-600 text-white text-[10px] font-bold tracking-wide uppercase shadow-sm">
+                        {product.category}
+                      </span>
+                    </div>
+                  </div>
+
+                  {/* Title & SKU */}
+                  <h3 className="font-semibold text-sm text-[var(--text-primary)] line-clamp-2 leading-snug">
+                    {product.title}
+                  </h3>
+                  <div className="text-[11px] font-mono-tech text-[var(--text-muted)] mt-1 truncate">
+                    SKU: {product._itemCode} • {product._itemNum}
+                  </div>
+                </div>
+
+                {/* Price & Stock Footer */}
+                <div className="mt-3 pt-2.5 border-t border-[var(--border-subtle)] flex items-end justify-between gap-2">
+                  <div className="min-w-0">
+                    <div className="text-base font-bold font-mono-tech text-[var(--text-primary)]">
+                      ${Number(product.price).toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
+                    </div>
+                    <div className="text-[11px] text-[var(--text-muted)] truncate">
+                      {product.sensorBadge}
+                    </div>
+                  </div>
+
+                  <div
+                    className={`text-xs font-semibold whitespace-nowrap ${
+                      isLowStock
+                        ? 'text-amber-600 dark:text-amber-400'
+                        : 'text-[var(--text-secondary)]'
+                    }`}
+                  >
+                    {product.stock >= 500 ? 'Unlimited' : `${product.stock} in stock`}
+                  </div>
+                </div>
+              </div>
+            );
+          })}
+        </div>
+      ) : (
+        /* List / Tabular View */
+        <div className="glass-card rounded-2xl overflow-hidden">
+          <div className="overflow-x-auto">
+            <table className="w-full text-left border-collapse">
+              <thead>
+                <tr className="border-b border-[var(--border-subtle)] text-xs font-bold tracking-wider text-[var(--text-muted)] uppercase">
+                  <th className="py-3 px-4">ITEM #</th>
+                  <th className="py-3 px-4">PRODUCT NAME</th>
+                  <th className="py-3 px-4">CATEGORY</th>
+                  <th className="py-3 px-4">ITEM CODE</th>
+                  <th className="py-3 px-4">PRICE</th>
+                  <th className="py-3 px-4">INVENTORY STOCK</th>
+                  <th className="py-3 px-4">STATUS</th>
+                  <th className="py-3 px-4 text-right">ACTIONS</th>
+                </tr>
+              </thead>
+              <tbody className="divide-y divide-[var(--border-subtle)] text-sm sm:text-[15px]">
+                {filtered.map((product, idx) => (
+                  <tr
+                    key={product.id}
+                    onClick={() => openDrawer(product)}
+                    className="hover:bg-black/[0.03] dark:hover:bg-white/[0.03] transition-colors cursor-pointer"
+                  >
+                    <td className="py-3.5 px-4 font-mono-tech font-semibold text-[var(--text-secondary)] whitespace-nowrap">
+                      {product._itemNum}
+                    </td>
+
+                    <td className="py-3.5 px-4">
+                      <div className="flex items-center gap-3 min-w-[240px]">
+                        <img
+                          src={product.image}
+                          alt={product.title}
+                          className="w-10 h-10 rounded-lg object-cover border border-[var(--border-subtle)] bg-black/10 shrink-0"
+                        />
+                        <div className="min-w-0">
+                          <div className="font-semibold text-[var(--text-primary)] truncate">
+                            {product.title}
+                          </div>
+                          <div className="text-xs text-[var(--text-muted)] truncate">
+                            {product.tagline} • {product.sensorBadge}
+                          </div>
+                        </div>
+                      </div>
+                    </td>
+
+                    <td className="py-3.5 px-4 text-[var(--text-secondary)] whitespace-nowrap">
+                      {product.category}
+                    </td>
+
+                    <td className="py-3.5 px-4 font-mono-tech text-[var(--text-muted)] whitespace-nowrap">
+                      {product._itemCode}
+                    </td>
+
+                    <td className="py-3.5 px-4 font-mono-tech font-bold text-[var(--text-primary)] whitespace-nowrap">
+                      ${Number(product.price).toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
+                    </td>
+
+                    <td className="py-3.5 px-4 font-mono-tech text-amber-600 dark:text-amber-400 font-semibold whitespace-nowrap">
+                      {product.stock >= 500 ? 'Unlimited' : `${product.stock} ${product.stock === 1 ? 'unit' : 'units'}`}
+                    </td>
+
+                    <td className="py-3.5 px-4 whitespace-nowrap">
+                      <span
+                        className={`inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-xs font-semibold border ${product.stock <= 5
+                          ? 'bg-amber-500/15 text-amber-600 dark:text-amber-400 border-amber-500/25'
+                          : 'bg-emerald-500/15 text-emerald-600 dark:text-emerald-400 border-emerald-500/25'
+                          }`}
+                      >
+                        <span className="w-1.5 h-1.5 rounded-full bg-current" />
+                        {product.stock <= 5 ? 'Low Stock' : 'Active'}
+                      </span>
+                    </td>
+
+                    <td className="py-3.5 px-4 text-right whitespace-nowrap">
+                      <div className="relative inline-block">
+                        <button
+                          type="button"
+                          onClick={(e) => {
+                            e.stopPropagation();
+                            setOpenMenuId(openMenuId === product.id ? null : product.id);
+                          }}
+                          className="p-1.5 rounded-lg text-[var(--text-muted)] hover:text-[var(--text-primary)] hover:bg-black/5 dark:hover:bg-white/10 cursor-pointer"
+                          aria-label="Product actions"
+                        >
+                          <MoreVertical className="w-4 h-4" />
+                        </button>
+
+                        {openMenuId === product.id &&
+                          renderActionMenu(
+                            product,
+                            filtered.length > 3 && idx >= filtered.length - 2 ? 'bottom-10' : 'top-10'
+                          )}
+                      </div>
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        </div>
+      )}
 
       {/* Right Slide-Over Drawer for Product Inspection & Editing */}
       {selectedProduct && (
@@ -2947,7 +3184,7 @@ export function PaymentsView({
             <button
               key={m}
               onClick={() => setMethodFilter(m)}
-              className={`px-3.5 py-1.5 rounded-xl text-xs font-semibold cursor-pointer ${methodFilter === m ? 'glass-btn-primary' : 'glass-btn-secondary'
+              className={`px-3.5 py-1.5 rounded-xl text-sm font-semibold cursor-pointer ${methodFilter === m ? 'glass-btn-primary' : 'glass-btn-secondary'
                 }`}
             >
               {m}
@@ -2957,9 +3194,9 @@ export function PaymentsView({
 
         <button
           onClick={onOpenRecordSettlement}
-          className="glass-btn glass-btn-primary px-3.5 py-2 text-xs"
+          className="glass-btn glass-btn-primary px-4 py-2 text-sm"
         >
-          <CreditCard className="w-3.5 h-3.5" />
+          <CreditCard className="w-4 h-4" />
           Record Payment
         </button>
       </div>

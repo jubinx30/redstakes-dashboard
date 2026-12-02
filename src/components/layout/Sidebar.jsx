@@ -66,7 +66,7 @@ export default function Sidebar({
       )}
 
       <aside
-        className={`fixed inset-y-0 left-0 z-50 h-screen overflow-hidden shrink-0 flex flex-col justify-between bg-white text-slate-800 border-r border-slate-200 transition-all duration-300 ease-out ${
+        className={`fixed inset-y-0 left-0 z-50 h-screen overflow-hidden shrink-0 flex flex-col justify-between bg-[var(--bg-card-solid)] text-[var(--text-primary)] border-r border-[var(--border-subtle)] transition-all duration-300 ease-out ${
           mobileOpen ? 'translate-x-0 w-[256px]' : '-translate-x-full lg:translate-x-0'
         } ${
           sidebarVisible
@@ -75,25 +75,25 @@ export default function Sidebar({
         }`}
       >
         {/* Top Brand Header */}
-        <div className="px-4 pt-4 pb-3.5 border-b border-slate-200 shrink-0">
+        <div className="px-4 pt-4 pb-3.5 border-b border-[var(--border-subtle)] shrink-0">
           <div className="flex items-center justify-between lg:justify-center relative">
             <div className="flex flex-col items-center text-center w-full">
               <div className="px-2 py-1 flex items-center justify-center">
                 <img
                   src="/images/rsg_logo.png"
                   alt="Red Stakes Golf"
-                  className="h-[36px] w-auto object-contain mix-blend-multiply"
+                  className="h-[36px] w-auto object-contain invert mix-blend-screen light:invert-0 light:mix-blend-multiply"
                 />
               </div>
 
-              <div className="mt-2.5 inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-slate-100 border border-slate-200 text-[10px] font-semibold tracking-[0.12em] text-slate-600 uppercase">
+              <div className="mt-2.5 inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-[var(--bg-elevated)] border border-[var(--border-subtle)] text-[10px] font-semibold tracking-[0.12em] text-[var(--text-secondary)] uppercase">
                 ADMIN CONSOLE
               </div>
             </div>
 
             <button
               onClick={onCloseMobile}
-              className="lg:hidden absolute right-0 top-0 p-1.5 rounded-lg text-slate-500 hover:text-slate-900 hover:bg-slate-100"
+              className="lg:hidden absolute right-0 top-0 p-1.5 rounded-lg text-[var(--text-muted)] hover:text-[var(--text-primary)] hover:bg-[var(--bg-elevated)]"
               aria-label="Close sidebar"
             >
               <X className="w-4 h-4" />
@@ -105,7 +105,7 @@ export default function Sidebar({
         <nav className="flex-1 overflow-y-auto px-3 py-3.5 space-y-4">
           {navGroups.map((group) => (
             <div key={group.label}>
-              <div className="px-2.5 mb-1.5 text-[10px] font-bold tracking-[0.14em] text-slate-400 uppercase">
+              <div className="px-2.5 mb-1.5 text-[10px] font-bold tracking-[0.14em] text-[var(--text-muted)] uppercase">
                 {group.label}
               </div>
               <div className="space-y-1">
@@ -121,7 +121,7 @@ export default function Sidebar({
                         `w-full flex items-center justify-between px-3 py-2 rounded-xl text-[13px] font-medium transition-all ${
                           isActive
                             ? 'bg-red-600 text-white shadow-sm border border-red-600'
-                            : 'text-slate-600 hover:text-slate-900 hover:bg-slate-100 border border-transparent'
+                            : 'text-[var(--text-secondary)] hover:text-[var(--text-primary)] hover:bg-[var(--bg-elevated)] border border-transparent'
                         }`
                       }
                     >
@@ -130,7 +130,7 @@ export default function Sidebar({
                           <span className="flex items-center gap-2.5 min-w-0">
                             <Icon
                               className={`w-4 h-4 shrink-0 ${
-                                isActive ? 'text-white' : 'text-slate-500'
+                                isActive ? 'text-white' : 'text-[var(--text-muted)]'
                               }`}
                             />
                             <span className="truncate">{item.label}</span>
@@ -158,8 +158,8 @@ export default function Sidebar({
         </nav>
 
         {/* Bottom Admin Profile Card */}
-        <div className="p-3 border-t border-slate-200 shrink-0">
-          <div className="flex items-center justify-between gap-2 p-2 rounded-xl bg-slate-50 border border-slate-200">
+        <div className="p-3 border-t border-[var(--border-subtle)] shrink-0">
+          <div className="flex items-center justify-between gap-2 p-2 rounded-xl bg-[var(--bg-elevated)] border border-[var(--border-subtle)]">
             <div className="flex items-center gap-2 min-w-0">
               <img
                 src={adminUser.avatar}
@@ -167,10 +167,10 @@ export default function Sidebar({
                 className="w-8 h-8 rounded-full object-cover border border-red-500/40 shrink-0"
               />
               <div className="min-w-0">
-                <div className="text-xs font-semibold text-slate-900 truncate">
+                <div className="text-xs font-semibold text-[var(--text-primary)] truncate">
                   {adminUser.name}
                 </div>
-                <div className="text-[11px] text-slate-500 truncate">
+                <div className="text-[11px] text-[var(--text-muted)] truncate">
                   {adminUser.shortRole}
                 </div>
               </div>
@@ -178,7 +178,7 @@ export default function Sidebar({
             <button
               onClick={onSignOut}
               title="Lock / Sign Out"
-              className="p-1.5 rounded-lg text-slate-500 hover:text-red-600 hover:bg-red-50 transition-colors cursor-pointer shrink-0"
+              className="p-1.5 rounded-lg text-[var(--text-muted)] hover:text-red-500 hover:bg-red-500/10 transition-colors cursor-pointer shrink-0"
             >
               <LogOut className="w-3.5 h-3.5" />
             </button>
