@@ -388,6 +388,7 @@ export function ProShopView({
             !isEditing || !editForm ? (
               <>
                 <button
+                  key="close-product-btn"
                   type="button"
                   onClick={closeDrawer}
                   className="glass-btn glass-btn-secondary px-4 py-2 text-sm"
@@ -395,6 +396,7 @@ export function ProShopView({
                   Close
                 </button>
                 <button
+                  key="edit-product-btn"
                   type="button"
                   onClick={() => openDrawer(selectedProduct, true)}
                   className="glass-btn glass-btn-primary px-4 py-2 text-sm"
@@ -406,6 +408,7 @@ export function ProShopView({
             ) : (
               <>
                 <button
+                  key="cancel-edit-product-btn"
                   type="button"
                   onClick={() => setIsEditing(false)}
                   className="glass-btn glass-btn-secondary px-4 py-2 text-sm"
@@ -413,6 +416,7 @@ export function ProShopView({
                   Cancel
                 </button>
                 <button
+                  key="save-product-btn"
                   type="submit"
                   form="edit-product-form"
                   className="glass-btn glass-btn-primary px-4 py-2 text-sm"

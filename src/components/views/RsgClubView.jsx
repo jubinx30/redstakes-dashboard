@@ -6,7 +6,6 @@ import {
   Trophy,
   Check,
   MapPin,
-  ShoppingCart,
   Trash2,
   X,
 } from 'lucide-react';
@@ -142,7 +141,6 @@ export default function RsgClubView() {
 
   // Membership state
   const [memberships, setMemberships] = useState(INITIAL_MEMBERSHIPS);
-  const [cartMemberships, setCartMemberships] = useState(() => new Set());
 
   // Modals
   const [showAddCoursePlayModal, setShowAddCoursePlayModal] = useState(false);
@@ -200,15 +198,6 @@ export default function RsgClubView() {
       m.description.toLowerCase().includes(q) ||
       m.billing.toLowerCase().includes(q)
   );
-
-  const toggleMembershipCart = (memId) => {
-    setCartMemberships((prev) => {
-      const next = new Set(prev);
-      if (next.has(memId)) next.delete(memId);
-      else next.add(memId);
-      return next;
-    });
-  };
 
   const openCoursePlayModal = (kind) => {
     setAddKind(kind);
@@ -576,9 +565,7 @@ export default function RsgClubView() {
                 </tr>
               </thead>
               <tbody className="divide-y divide-[var(--border-subtle)] text-sm">
-                {filteredMemberships.map((tier) => {
-                  const inCart = cartMemberships.has(tier.id);
-                  return (
+                {filteredMemberships.map((tier) => (
                     <tr
                       key={tier.id}
                       className="hover:bg-black/[0.03] dark:hover:bg-white/[0.03] transition-colors"
@@ -630,29 +617,6 @@ export default function RsgClubView() {
                       </td>
                       <td className="py-4 px-4 text-right whitespace-nowrap">
                         <div className="inline-flex items-center gap-2">
-                          {tier.price > 0 && (
-                            <button
-                              type="button"
-                              onClick={() => toggleMembershipCart(tier.id)}
-                              className={`px-3.5 py-1.5 rounded-lg text-xs font-semibold inline-flex items-center gap-1.5 transition-all cursor-pointer ${
-                                inCart
-                                  ? 'bg-emerald-600 text-white hover:bg-emerald-500'
-                                  : 'bg-[#c92a2a] text-white hover:bg-[#b82222]'
-                              }`}
-                            >
-                              {inCart ? (
-                                <>
-                                  <Check className="w-3.5 h-3.5" />
-                                  Added to cart
-                                </>
-                              ) : (
-                                <>
-                                  <ShoppingCart className="w-3.5 h-3.5" />
-                                  Add to cart
-                                </>
-                              )}
-                            </button>
-                          )}
                           <button
                             type="button"
                             onClick={() =>
@@ -668,8 +632,7 @@ export default function RsgClubView() {
                         </div>
                       </td>
                     </tr>
-                  );
-                })}
+                ))}
               </tbody>
             </table>
           </div>
