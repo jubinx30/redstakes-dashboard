@@ -27,9 +27,7 @@ export default function SignInView({ onSignIn }) {
               className="h-[45px] w-auto object-contain"
             />
           </div>
-          <h1 className="font-display font-extrabold text-2xl tracking-wide text-[var(--text-primary)]">
-            RED STAKES GOLF
-          </h1>
+          
           <p className="text-sm text-[var(--text-muted)] mt-1">
             Pro Studio &amp; Telemetry Admin Console
           </p>
