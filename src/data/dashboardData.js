@@ -6,10 +6,45 @@ export const ADMIN_USER = {
   role: 'Super Admin • RSG Founder #0412',
   shortRole: 'Super Admin',
   email: 'alex.reed@redstakesgolf.com',
-  studio: 'Detroit Metro Club • Bay 04',
+  studio: '8336 Hilton Rd, Brighton, MI • Bay 04',
   avatar: '/images/lifestyle_1.png',
   initials: 'AR',
 };
+
+export const RSG_POLICIES = {
+  hqAddress: '8336 Hilton Rd, Suite 300, Brighton, MI 48114',
+  origin: 'Designed & Built in America',
+  guarantee: '365-Day Money-Back Guarantee',
+  heroDiscount: '15% Off — Military, First Responders, Medical & Teachers',
+  avgRating: '4.8 / 5.0',
+};
+
+export const RSG_CLUB_TIERS = [
+  {
+    id: 'club-core',
+    name: 'RSG Club Core',
+    priceLabel: 'Included Free',
+    sublabel: 'Included with every RSG One & RSG Pro system',
+    highlights: [
+      '10 Included 4K LiDAR Courses',
+      '2 Dedicated Driving Ranges',
+      'Unlimited Tournaments & Live Scoring',
+      'No mandatory annual subscription',
+    ],
+  },
+  {
+    id: 'club-premium',
+    name: 'RSG Club Premium / Lifetime',
+    priceLabel: '$750 One-Time',
+    sublabel: 'Zero annual fees • Included free with Club Edition Studios',
+    highlights: [
+      '36+ Included 4K LiDAR Courses & new additions',
+      '4 Dedicated Practice & Gapping Driving Ranges',
+      'Weekly Live-Stakes Tournaments & Wager Matches',
+      'Monthly Swing Analysis with Coach Nick Bradley (Club Edition)',
+    ],
+  },
+];
 
 export const RSG_PRODUCTS = [
   {
@@ -47,7 +82,7 @@ export const RSG_PRODUCTS = [
     title: 'RSG Pro | Studio Edition',
     tagline: 'OVERHEAD DUAL-CAMERA BAY',
     category: 'Studios',
-    price: 12100,
+    price: 12650,
     badge: 'PRO BAY',
     deliveryStatus: 'IN STOCK',
     sensorBadge: '1,000 FPS SENSOR',
@@ -62,7 +97,7 @@ export const RSG_PRODUCTS = [
     title: 'RSG One | Studio Edition',
     tagline: 'PORTABLE RADAR STUDIO',
     category: 'Studios',
-    price: 7100,
+    price: 7250,
     badge: 'BEST VALUE STUDIO',
     deliveryStatus: 'IN STOCK',
     sensorBadge: 'DOPPLER + CAMERA',
@@ -92,7 +127,7 @@ export const RSG_PRODUCTS = [
     title: 'Multi-Media Bundle',
     tagline: '4K LASER PROJECTOR + PC',
     category: 'Studios',
-    price: 3272.5,
+    price: 3570,
     badge: 'BUNDLE',
     deliveryStatus: 'IN STOCK',
     sensorBadge: '4K UHD',
@@ -280,7 +315,62 @@ export const RSG_PRODUCTS = [
     rating: 4.9,
     reviewCount: 89,
     image: '/images/shop/usb-cable.jpg',
-    requirements: 'USB-C to USB-C (25 ft)',
+    requirements: 'USB-C to USB-C (10 ft)',
+  },
+];
+
+export const INITIAL_COUPONS = [
+  {
+    id: 'cpn-bf20',
+    code: 'BF20',
+    title: 'Black Friday / Checkout Promo',
+    discountType: 'Percentage',
+    discountValue: 20,
+    appliesTo: 'All Simulators & Enclosures',
+    minOrder: 499,
+    uses: 142,
+    maxUses: 500,
+    expires: '12/15/2026',
+    status: 'Active',
+  },
+  {
+    id: 'cpn-cm20',
+    code: 'CM20',
+    title: 'Cyber Monday Checkout',
+    discountType: 'Percentage',
+    discountValue: 20,
+    appliesTo: 'All Pro Shop Products',
+    minOrder: 0,
+    uses: 89,
+    maxUses: 300,
+    expires: '11/30/2026',
+    status: 'Expired',
+  },
+  {
+    id: 'cpn-hero15',
+    code: 'SERVICE15',
+    title: 'Military, First Responders, Medical & Teachers',
+    discountType: 'Percentage',
+    discountValue: 15,
+    appliesTo: 'Storewide (ID Verified)',
+    minOrder: 0,
+    uses: 318,
+    maxUses: 9999,
+    expires: 'No Expiry',
+    status: 'Active',
+  },
+  {
+    id: 'cpn-club750',
+    code: 'FOUNDERCLUB',
+    title: 'RSG Club Lifetime Bundle Credit',
+    discountType: 'Fixed',
+    discountValue: 750,
+    appliesTo: 'RSG Pro Studio | Club Edition',
+    minOrder: 15000,
+    uses: 64,
+    maxUses: 200,
+    expires: '12/31/2026',
+    status: 'Active',
   },
 ];
 
@@ -354,6 +444,15 @@ export const INITIAL_ORDERS = [
 ];
 
 export const INITIAL_INQUIRIES = [
+  {
+    id: 'INQ-905',
+    sender: 'Sgt. Ryan Brooks',
+    subject: 'Build Your Golf Room Fit Check + 15% Military Discount',
+    channel: 'Room Fit Configurator',
+    time: '6 mins ago',
+    status: 'Unread',
+    preview: '14\'W × 18\'D × 9\'8"H garage space — requesting Vanish Edition fit verification and 15% Military service discount code.',
+  },
   {
     id: 'INQ-904',
     sender: 'Grant Mitchell',
@@ -457,9 +556,45 @@ export const ARENA_LEADERBOARD = [
   { rank: 6, name: 'Soren K.', country: 'DK', avatar: 'SK', score: '-2', total: 70, thru: 'F', prize: '$1,000', isUser: false },
 ];
 
+export const ROLE_PERMISSIONS = {
+  Admin: {
+    label: 'Admin',
+    badgeClass: 'bg-red-500/15 text-red-600 dark:text-red-400 border-red-500/25',
+    description: 'Full RSG Admin Console access, billing settlements, user & role management, and Pro Shop catalog control.',
+    capabilities: ['Manage Users & Roles', 'Catalog & Pricing', 'Billing & Settlements', 'All Studio Bays'],
+    canManageUsers: true,
+    canEditRoles: true,
+  },
+  Coach: {
+    label: 'Coach',
+    badgeClass: 'bg-purple-500/15 text-purple-600 dark:text-purple-400 border-purple-500/25',
+    description: 'Swing telemetry review, AI Coach drills, student bay assignments, and lesson scheduling.',
+    capabilities: ['Swing Telemetry', 'Student Bay Access', 'AI Coach Drills', 'Read-Only Directory'],
+    canManageUsers: false,
+    canEditRoles: false,
+  },
+  'Studio Owner': {
+    label: 'Studio Owner',
+    badgeClass: 'bg-amber-500/15 text-amber-600 dark:text-amber-400 border-amber-500/25',
+    description: 'Dedicated simulator bay hardware control, lighting/sensor calibration, and local member check-ins.',
+    capabilities: ['Bay Calibration', 'Hardware Firmware', 'Local Bay Members', 'Read-Only Directory'],
+    canManageUsers: false,
+    canEditRoles: false,
+  },
+  'Golfer / Club': {
+    label: 'Golfer / Club',
+    badgeClass: 'bg-sky-500/15 text-sky-600 dark:text-sky-400 border-sky-500/25',
+    description: 'RSG Club 4K LiDAR courses, live-stakes Arena tournaments, personal bag & shot telemetry.',
+    capabilities: ['4K LiDAR Courses', 'Arena Tournaments', 'Personal Bag & Stats', 'Self Profile Only'],
+    canManageUsers: false,
+    canEditRoles: false,
+  },
+};
+
 export const PLAYERS_DIRECTORY = [
   {
     id: 'p1',
+    userCode: 'RSG-ADM-001',
     name: 'Alex Reed',
     handle: '@alexreed_golf',
     email: 'alex.reed@redstakesgolf.com',
@@ -475,6 +610,7 @@ export const PLAYERS_DIRECTORY = [
   },
   {
     id: 'p2',
+    userCode: 'RSG-CCH-002',
     name: 'Nick Bradley',
     handle: '@coach_nick',
     email: 'nick.bradley@redstakesgolf.com',
@@ -490,6 +626,7 @@ export const PLAYERS_DIRECTORY = [
   },
   {
     id: 'p3',
+    userCode: 'RSG-GLF-003',
     name: 'Marcus Vance',
     handle: '@mvance_tour',
     email: 'mvance@tourprep.org',
@@ -505,6 +642,7 @@ export const PLAYERS_DIRECTORY = [
   },
   {
     id: 'p4',
+    userCode: 'RSG-OWN-004',
     name: 'Grant Mitchell',
     handle: '@grantm_atx',
     email: 'grant.m@austingolf.io',
@@ -520,6 +658,7 @@ export const PLAYERS_DIRECTORY = [
   },
   {
     id: 'p5',
+    userCode: 'RSG-OWN-005',
     name: 'Derek Hoffman',
     handle: '@dhoff_mi',
     email: 'derek.h@bloomfield.com',
@@ -535,6 +674,7 @@ export const PLAYERS_DIRECTORY = [
   },
   {
     id: 'p6',
+    userCode: 'RSG-GLF-006',
     name: 'Tyler Henderson',
     handle: '@tylerh_links',
     email: 'tyler.h@linksuk.co.uk',
@@ -547,6 +687,38 @@ export const PLAYERS_DIRECTORY = [
     lifetimeSoftware: false,
     bagSummary: 'Qi10 Max • P790 • MG4',
     joinedDate: 'Nov 28, 2026',
+  },
+  {
+    id: 'p7',
+    userCode: 'RSG-CCH-007',
+    name: 'Elena Rostova',
+    handle: '@coach_elena',
+    email: 'elena.r@redstakesgolf.com',
+    role: 'Coach',
+    status: 'Pending',
+    handicap: '+0.9',
+    tier: 'RSG Certified Instructor',
+    homeStudio: 'Bay 03 • Detroit Metro Club',
+    totalShots: '12,050',
+    lifetimeSoftware: true,
+    bagSummary: 'Qi10 • P7MC • Vokey SM10',
+    joinedDate: 'Nov 30, 2026',
+  },
+  {
+    id: 'p8',
+    userCode: 'RSG-GLF-008',
+    name: 'Devon Brooks',
+    handle: '@dbrooks_chi',
+    email: 'devon.brooks@lakefront.io',
+    role: 'Golfer / Club',
+    status: 'Suspended',
+    handicap: '7.4',
+    tier: 'RSG Club Core',
+    homeStudio: 'Bay 01 • Chicago Loop',
+    totalShots: '2,890',
+    lifetimeSoftware: false,
+    bagSummary: 'G430 LST • i230 • Glide 4.0',
+    joinedDate: 'Dec 01, 2026',
   },
 ];
 

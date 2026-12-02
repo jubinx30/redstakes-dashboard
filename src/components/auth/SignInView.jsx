@@ -20,11 +20,11 @@ export default function SignInView({ onSignIn }) {
     >
       <div className="w-full max-w-md glass-card rounded-3xl p-7 sm:p-8">
         <div className="flex flex-col items-center text-center mb-7">
-          <div className="bg-white rounded-2xl px-4 py-2 shadow-sm border border-slate-200/80 mb-3 flex items-center justify-center">
+          <div className="px-2 py-1 mb-3 flex items-center justify-center">
             <img
               src="/images/rsg_logo.png"
               alt="Red Stakes Golf"
-              className="h-[45px] w-auto object-contain"
+              className="h-[45px] w-auto object-contain invert mix-blend-screen"
             />
           </div>
           

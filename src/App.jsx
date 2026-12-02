@@ -1,127 +1,114 @@
 import { useEffect, useState } from 'react';
+import { Routes, Route, Navigate, useLocation, useNavigate } from 'react-router-dom';
 import { X } from 'lucide-react';
 import Sidebar from './components/layout/Sidebar';
 import Topbar from './components/layout/Topbar';
 import SignInView from './components/auth/SignInView';
 import OverviewView from './components/views/OverviewView';
+import UsersView from './components/views/UsersView';
+import RsgClubView from './components/views/RsgClubView';
 import {
   ProShopView,
-  CoursesClubView,
+  CouponsView,
   OrdersView,
-  TelemetryView,
-  PlayersView,
-  ArenaView,
+  PaymentsView,
   InquiriesView,
-  SettingsView,
 } from './components/views/SubViews';
 import {
   ADMIN_USER,
   RSG_PRODUCTS,
+  INITIAL_COUPONS,
   INITIAL_ORDERS,
   INITIAL_INQUIRIES,
-  COURSES_CATALOG,
-  CLUB_EVENTS,
-  ARENA_LEADERBOARD,
   PLAYERS_DIRECTORY,
-  TELEMETRY_SHOTS,
-  STUDIO_BAYS,
+  ROLE_PERMISSIONS,
 } from './data/dashboardData';
 
-const VIEW_META = {
-  overview: {
+const ROUTE_META = {
+  '/': {
     title: 'Dashboard',
-    subtitle: 'Red Stakes Golf • Pro Studio, Telemetry & Pro Shop Overview',
+    subtitle: 'Red Stakes Golf • Pro Shop, Coupons, Orders & Leads Overview',
   },
-  'pro-shop': {
-    title: 'Pro Shop Catalog',
-    subtitle: 'Turn-key simulators, launch monitors, enclosures & RSG gear',
+  '/products': {
+    title: 'Products Catalog',
+    subtitle: '18 Pro Shop items • Studios, Launch Monitors, Enclosures & Gear (365-day money-back)',
   },
-  'courses-club': {
-    title: 'Courses & RSG Club',
-    subtitle: '4K LiDAR course library, Club Lifetime & live events',
+  '/coupons': {
+    title: 'Coupons',
+    subtitle: 'Checkout promo codes (BF20), 15% Military/Medical/Teacher & Founder credits',
   },
-  orders: {
-    title: 'Orders & Settlements',
-    subtitle: 'Studio acquisitions, bank wire, Affirm financing & card settlements',
+  '/orders': {
+    title: 'Orders',
+    subtitle: 'Customer hardware acquisitions, studio fulfillment & order tracking',
   },
-  telemetry: {
-    title: 'Telemetry & AI Coach',
-    subtitle: 'Live bay sensors, ball/club kinematics & impact radar',
+  '/payments': {
+    title: 'Payments',
+    subtitle: 'Bank wire, Affirm financing, Card & Apple Pay settlements',
   },
-  players: {
-    title: 'Players & Members',
-    subtitle: 'RSG Founders, Club Lifetime members & studio owners',
+  '/inquiries': {
+    title: 'Inquiries & Leads',
+    subtitle: 'Room Fit clearance checks, service discount verifications & concierge leads',
   },
-  arena: {
-    title: 'Arena & Tournaments',
-    subtitle: 'Live stakes leaderboards, CTP challenges & prize pools',
+  '/users': {
+    title: 'Users & Members',
+    subtitle: 'Role-based directory for RSG golfers, studio owners, swing coaches & staff',
   },
-  inquiries: {
-    title: 'Bay & Coach Inquiries',
-    subtitle: 'Custom bay builds, calibration checks & Nick Bradley swing reviews',
-  },
-  settings: {
-    title: 'System Settings',
-    subtitle: 'Optical sensor calibration, bay lighting & console theme',
+  '/rsg-club': {
+    title: 'RSG Club',
+    subtitle: 'Virtual courses, online competition, and club membership',
   },
 };
 
 export default function App() {
+  const location = useLocation();
+  const navigate = useNavigate();
+
   const [theme, setTheme] = useState('light');
   const [isSignedIn, setIsSignedIn] = useState(true);
-  const [activeView, setActiveView] = useState('overview');
   const [sidebarVisible, setSidebarVisible] = useState(true);
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [searchQuery, setSearchQuery] = useState('');
 
   const [products, setProducts] = useState(RSG_PRODUCTS);
+  const [coupons, setCoupons] = useState(INITIAL_COUPONS);
   const [orders, setOrders] = useState(INITIAL_ORDERS);
   const [inquiries, setInquiries] = useState(INITIAL_INQUIRIES);
-  const [courses, setCourses] = useState(COURSES_CATALOG);
-  const [clubEvents, setClubEvents] = useState(CLUB_EVENTS);
-  const [players, setPlayers] = useState(PLAYERS_DIRECTORY);
-  const [bays, setBays] = useState(STUDIO_BAYS);
+  const [users, setUsers] = useState(PLAYERS_DIRECTORY);
+  const [activeRole, setActiveRole] = useState('Admin');
 
   // Modals
   const [showAddProductModal, setShowAddProductModal] = useState(false);
+  const [showAddCouponModal, setShowAddCouponModal] = useState(false);
   const [showSettlementModal, setShowSettlementModal] = useState(false);
-  const [showAddCourseModal, setShowAddCourseModal] = useState(false);
-  const [showAddEventModal, setShowAddEventModal] = useState(false);
-  const [showAddPlayerModal, setShowAddPlayerModal] = useState(false);
+  const [showAddUserModal, setShowAddUserModal] = useState(false);
+
+  // New User Form
+  const [newUserName, setNewUserName] = useState('');
+  const [newUserEmail, setNewUserEmail] = useState('');
+  const [newUserRole, setNewUserRole] = useState('Golfer / Club');
+  const [newUserTier, setNewUserTier] = useState('RSG Club Core');
+  const [newUserStudio, setNewUserStudio] = useState('Bay 01 • Detroit Metro Club');
+  const [newUserHandicap, setNewUserHandicap] = useState('4.2');
 
   // New Product Form
   const [newProdTitle, setNewProdTitle] = useState('');
   const [newProdCat, setNewProdCat] = useState('Studios');
-  const [newProdPrice, setNewProdPrice] = useState('12100');
+  const [newProdPrice, setNewProdPrice] = useState('12650');
   const [newProdStock, setNewProdStock] = useState('10');
 
-  // New Settlement Form
+  // New Coupon Form
+  const [newCouponCode, setNewCouponCode] = useState('');
+  const [newCouponTitle, setNewCouponTitle] = useState('');
+  const [newCouponType, setNewCouponType] = useState('Percentage');
+  const [newCouponValue, setNewCouponValue] = useState('20');
+  const [newCouponApplies, setNewCouponApplies] = useState('All Pro Shop Products');
+  const [newCouponExpires, setNewCouponExpires] = useState('12/31/2026');
+
+  // New Settlement / Order Form
   const [newOrderCustomer, setNewOrderCustomer] = useState('');
   const [newOrderProduct, setNewOrderProduct] = useState(RSG_PRODUCTS[0].title);
   const [newOrderMethod, setNewOrderMethod] = useState('Bank Wire');
   const [newOrderAmount, setNewOrderAmount] = useState('16500');
-
-  // New Course Form
-  const [newCourseName, setNewCourseName] = useState('');
-  const [newCourseLoc, setNewCourseLoc] = useState('');
-  const [newCoursePar, setNewCoursePar] = useState('72');
-  const [newCourseYardage, setNewCourseYardage] = useState('7,150 YD');
-  const [newCourseDiff, setNewCourseDiff] = useState('Championship');
-
-  // New Club Event / Tournament Form
-  const [newEventTitle, setNewEventTitle] = useState('');
-  const [newEventCourse, setNewEventCourse] = useState(COURSES_CATALOG[0].name);
-  const [newEventMeta, setNewEventMeta] = useState('18 Holes • Stroke Play');
-  const [newEventPrize, setNewEventPrize] = useState('$5,000');
-
-  // New Player / Member Form
-  const [newPlayerName, setNewPlayerName] = useState('');
-  const [newPlayerHandle, setNewPlayerHandle] = useState('');
-  const [newPlayerRole, setNewPlayerRole] = useState('Golfer / Club');
-  const [newPlayerHcp, setNewPlayerHcp] = useState('2.4');
-  const [newPlayerTier, setNewPlayerTier] = useState('RSG Club Lifetime');
-  const [newPlayerStudio, setNewPlayerStudio] = useState('Bay 03 • Detroit Metro Club');
-  const [newPlayerBag, setNewPlayerBag] = useState('Qi10 • P770 • MG4');
 
   useEffect(() => {
     const root = document.documentElement;
@@ -135,7 +122,7 @@ export default function App() {
   }
 
   const unreadCount = inquiries.filter((i) => i.status === 'Unread').length;
-  const meta = VIEW_META[activeView] || VIEW_META.overview;
+  const meta = ROUTE_META[location.pathname] || ROUTE_META['/'];
 
   const handleUpdateProduct = (updatedProduct) => {
     setProducts((prev) =>
@@ -147,32 +134,18 @@ export default function App() {
     setProducts((prev) => prev.filter((p) => p.id !== productId));
   };
 
-  const handleUpdateCourse = (updatedCourse) => {
-    setCourses((prev) =>
-      prev.map((c) => (c.id === updatedCourse.id ? updatedCourse : c))
+  const handleToggleCouponStatus = (couponId) => {
+    setCoupons((prev) =>
+      prev.map((c) =>
+        c.id === couponId
+          ? { ...c, status: c.status === 'Active' ? 'Paused' : 'Active' }
+          : c
+      )
     );
   };
 
-  const handleUpdateClubEvent = (updatedEvent) => {
-    setClubEvents((prev) =>
-      prev.map((ev) => (ev.id === updatedEvent.id ? updatedEvent : ev))
-    );
-  };
-
-  const handleUpdatePlayer = (updatedPlayer) => {
-    setPlayers((prev) =>
-      prev.map((p) => (p.id === updatedPlayer.id ? updatedPlayer : p))
-    );
-  };
-
-  const handleDeletePlayer = (playerId) => {
-    setPlayers((prev) => prev.filter((p) => p.id !== playerId));
-  };
-
-  const handleUpdateBay = (updatedBay) => {
-    setBays((prev) =>
-      prev.map((b) => (b.id === updatedBay.id ? updatedBay : b))
-    );
+  const handleDeleteCoupon = (couponId) => {
+    setCoupons((prev) => prev.filter((c) => c.id !== couponId));
   };
 
   const handleSetOrderStatus = (orderId, nextStatus) => {
@@ -201,6 +174,62 @@ export default function App() {
     );
   };
 
+  const handleCreateUser = (e) => {
+    e.preventDefault();
+    if (!newUserName.trim() || !newUserEmail.trim()) return;
+    const rolePrefix =
+      newUserRole === 'Admin'
+        ? 'ADM'
+        : newUserRole === 'Coach'
+        ? 'CCH'
+        : newUserRole === 'Studio Owner'
+        ? 'OWN'
+        : 'GLF';
+    const nextNum = String(users.length + 1).padStart(3, '0');
+    const handleSlug = newUserName.trim().toLowerCase().replace(/[^a-z0-9]+/g, '_');
+    const created = {
+      id: `p-${Date.now()}`,
+      userCode: `RSG-${rolePrefix}-${nextNum}`,
+      name: newUserName.trim(),
+      handle: `@${handleSlug}`,
+      email: newUserEmail.trim(),
+      role: newUserRole,
+      status: 'Active',
+      handicap: newUserHandicap.trim() || '0.0',
+      tier: newUserTier.trim() || 'RSG Club Core',
+      homeStudio: newUserStudio.trim() || 'Bay 01 • Detroit Metro Club',
+      totalShots: '0',
+      lifetimeSoftware: newUserRole !== 'Golfer / Club',
+      bagSummary: 'Standard RSG Fitting Bag',
+      joinedDate: 'Dec 02, 2026',
+    };
+    setUsers((prev) => [created, ...prev]);
+    setNewUserName('');
+    setNewUserEmail('');
+    setShowAddUserModal(false);
+    navigate('/users');
+  };
+
+  const handleUpdateUser = (updatedUser) => {
+    setUsers((prev) =>
+      prev.map((u) => (u.id === updatedUser.id ? updatedUser : u))
+    );
+  };
+
+  const handleToggleUserStatus = (userId) => {
+    setUsers((prev) =>
+      prev.map((u) =>
+        u.id === userId
+          ? { ...u, status: u.status === 'Active' ? 'Suspended' : 'Active' }
+          : u
+      )
+    );
+  };
+
+  const handleDeleteUser = (userId) => {
+    setUsers((prev) => prev.filter((u) => u.id !== userId));
+  };
+
   const handleCreateProduct = (e) => {
     e.preventDefault();
     if (!newProdTitle.trim()) return;
@@ -222,7 +251,30 @@ export default function App() {
     setProducts((prev) => [created, ...prev]);
     setNewProdTitle('');
     setShowAddProductModal(false);
-    setActiveView('pro-shop');
+    navigate('/products');
+  };
+
+  const handleCreateCoupon = (e) => {
+    e.preventDefault();
+    if (!newCouponCode.trim()) return;
+    const created = {
+      id: `cpn-${Date.now()}`,
+      code: newCouponCode.trim().toUpperCase(),
+      title: newCouponTitle.trim() || 'Custom Promo Campaign',
+      discountType: newCouponType,
+      discountValue: Number(newCouponValue) || 10,
+      appliesTo: newCouponApplies.trim() || 'All Pro Shop Products',
+      minOrder: 0,
+      uses: 0,
+      maxUses: 500,
+      expires: newCouponExpires.trim() || '12/31/2026',
+      status: 'Active',
+    };
+    setCoupons((prev) => [created, ...prev]);
+    setNewCouponCode('');
+    setNewCouponTitle('');
+    setShowAddCouponModal(false);
+    navigate('/coupons');
   };
 
   const handleCreateSettlement = (e) => {
@@ -233,7 +285,7 @@ export default function App() {
       now.getDate()
     ).padStart(2, '0')}/${now.getFullYear()}`;
     const created = {
-      id: `RSG-20261201-${Math.floor(4100 + Math.random() * 899)}`,
+      id: `RSG-20261202-${Math.floor(4100 + Math.random() * 899)}`,
       customer: newOrderCustomer.trim(),
       email: `${newOrderCustomer.trim().toLowerCase().replace(/\s+/g, '.')}@rsgclub.io`,
       product: newOrderProduct,
@@ -248,74 +300,9 @@ export default function App() {
     setShowSettlementModal(false);
   };
 
-  const handleCreateCourse = (e) => {
-    e.preventDefault();
-    if (!newCourseName.trim()) return;
-    const created = {
-      id: `c-${Date.now()}`,
-      name: newCourseName.trim(),
-      location: newCourseLoc.trim() || 'Brighton, MI',
-      par: Number(newCoursePar) || 72,
-      yardage: newCourseYardage.trim() || '7,100 YD',
-      difficulty: newCourseDiff.trim() || 'Championship',
-      badge: '4K LiDAR',
-      plays: 0,
-      image: '/images/lifestyle_wide.png',
-    };
-    setCourses((prev) => [created, ...prev]);
-    setNewCourseName('');
-    setNewCourseLoc('');
-    setShowAddCourseModal(false);
-  };
-
-  const handleCreateEvent = (e) => {
-    e.preventDefault();
-    if (!newEventTitle.trim()) return;
-    const created = {
-      id: `ev-${Date.now()}`,
-      title: newEventTitle.trim(),
-      course: newEventCourse,
-      meta: newEventMeta.trim() || '18 Holes • Stroke Play',
-      timeRemaining: '7d 00h',
-      lead: 'E (72)',
-      players: 1,
-      prizePool: newEventPrize.trim() || '$2,500',
-      status: 'Open',
-    };
-    setClubEvents((prev) => [created, ...prev]);
-    setNewEventTitle('');
-    setShowAddEventModal(false);
-  };
-
-  const handleCreatePlayer = (e) => {
-    e.preventDefault();
-    if (!newPlayerName.trim()) return;
-    const slug = newPlayerName.trim().toLowerCase().replace(/\s+/g, '_');
-    const rawHandle = newPlayerHandle.trim() || `@${slug}`;
-    const created = {
-      id: `p-${Date.now()}`,
-      name: newPlayerName.trim(),
-      handle: rawHandle.startsWith('@') ? rawHandle : `@${rawHandle}`,
-      email: `${slug}@rsgclub.io`,
-      role: newPlayerRole,
-      status: 'Active',
-      handicap: newPlayerHcp.trim() || '0.0',
-      tier: newPlayerTier,
-      homeStudio: newPlayerStudio.trim() || 'Detroit Metro Club',
-      totalShots: '0',
-      lifetimeSoftware: true,
-      bagSummary: newPlayerBag.trim() || 'Custom RSG Bag',
-      joinedDate: 'Dec 01, 2026',
-    };
-    setPlayers((prev) => [created, ...prev]);
-    setNewPlayerName('');
-    setNewPlayerHandle('');
-    setShowAddPlayerModal(false);
-  };
-
   return (
     <div
-      className="min-h-screen w-full flex"
+      className="min-h-screen w-full"
       style={{
         background:
           theme === 'dark'
@@ -324,8 +311,6 @@ export default function App() {
       }}
     >
       <Sidebar
-        activeView={activeView}
-        onSelectView={setActiveView}
         unreadInquiries={unreadCount}
         adminUser={ADMIN_USER}
         onSignOut={() => setIsSignedIn(false)}
@@ -334,14 +319,18 @@ export default function App() {
         onCloseMobile={() => setMobileMenuOpen(false)}
       />
 
-      <div className="flex-1 min-w-0 flex flex-col min-h-screen">
+      <div
+        className={`min-w-0 flex flex-col min-h-screen transition-all duration-300 ${
+          sidebarVisible ? 'lg:pl-[256px]' : 'lg:pl-0'
+        }`}
+      >
         <Topbar
           title={meta.title}
           subtitle={meta.subtitle}
           theme={theme}
           onToggleTheme={() => setTheme((t) => (t === 'dark' ? 'light' : 'dark'))}
           unreadCount={unreadCount}
-          onOpenInquiries={() => setActiveView('inquiries')}
+          onOpenInquiries={() => navigate('/inquiries')}
           sidebarVisible={sidebarVisible}
           onToggleSidebar={() => {
             if (window.innerWidth >= 1024) {
@@ -355,114 +344,121 @@ export default function App() {
           adminUser={ADMIN_USER}
         />
 
-        <main className="flex-1 py-4 sm:py-6 px-[20px] w-full">
-          {activeView === 'overview' && (
-            <OverviewView
-              products={products}
-              orders={orders}
-              inquiries={inquiries}
-              players={players}
-              bays={bays}
-              onNavigate={setActiveView}
-              onOpenAddProduct={() => setShowAddProductModal(true)}
-              onOpenRecordSettlement={() => setShowSettlementModal(true)}
+        <main className="flex-1 py-4 sm:py-5 px-[20px] w-full">
+          <Routes>
+            <Route
+              path="/"
+              element={
+                <OverviewView
+                  products={products}
+                  coupons={coupons}
+                  orders={orders}
+                  inquiries={inquiries}
+                  onOpenAddProduct={() => setShowAddProductModal(true)}
+                  onOpenAddCoupon={() => setShowAddCouponModal(true)}
+                  onOpenRecordSettlement={() => setShowSettlementModal(true)}
+                />
+              }
             />
-          )}
-
-          {activeView === 'pro-shop' && (
-            <ProShopView
-              products={products}
-              searchQuery={searchQuery}
-              onOpenAddProduct={() => setShowAddProductModal(true)}
-              onUpdateProduct={handleUpdateProduct}
-              onDeleteProduct={handleDeleteProduct}
+            <Route
+              path="/products"
+              element={
+                <ProShopView
+                  products={products}
+                  searchQuery={searchQuery}
+                  onOpenAddProduct={() => setShowAddProductModal(true)}
+                  onUpdateProduct={handleUpdateProduct}
+                  onDeleteProduct={handleDeleteProduct}
+                />
+              }
             />
-          )}
-
-          {activeView === 'courses-club' && (
-            <CoursesClubView
-              courses={courses}
-              clubEvents={clubEvents}
-              bays={bays}
-              onOpenAddCourse={() => setShowAddCourseModal(true)}
-              onOpenAddEvent={() => setShowAddEventModal(true)}
-              onUpdateCourse={handleUpdateCourse}
-              onUpdateClubEvent={handleUpdateClubEvent}
+            <Route
+              path="/coupons"
+              element={
+                <CouponsView
+                  coupons={coupons}
+                  searchQuery={searchQuery}
+                  onOpenAddCoupon={() => setShowAddCouponModal(true)}
+                  onToggleCouponStatus={handleToggleCouponStatus}
+                  onDeleteCoupon={handleDeleteCoupon}
+                />
+              }
             />
-          )}
-
-          {activeView === 'orders' && (
-            <OrdersView
-              orders={orders}
-              searchQuery={searchQuery}
-              onToggleOrderStatus={handleToggleOrderStatus}
-              onSetOrderStatus={handleSetOrderStatus}
-              onOpenRecordSettlement={() => setShowSettlementModal(true)}
+            <Route
+              path="/orders"
+              element={
+                <OrdersView
+                  orders={orders}
+                  searchQuery={searchQuery}
+                  onToggleOrderStatus={handleToggleOrderStatus}
+                  onSetOrderStatus={handleSetOrderStatus}
+                  onOpenRecordSettlement={() => setShowSettlementModal(true)}
+                />
+              }
             />
-          )}
-
-          {activeView === 'telemetry' && (
-            <TelemetryView
-              telemetryShots={TELEMETRY_SHOTS}
-              bays={bays}
-              onUpdateBay={handleUpdateBay}
+            <Route
+              path="/payments"
+              element={
+                <PaymentsView
+                  orders={orders}
+                  searchQuery={searchQuery}
+                  onToggleOrderStatus={handleToggleOrderStatus}
+                  onOpenRecordSettlement={() => setShowSettlementModal(true)}
+                />
+              }
             />
-          )}
-
-          {activeView === 'players' && (
-            <PlayersView
-              players={players}
-              onOpenAddPlayer={() => setShowAddPlayerModal(true)}
-              onUpdatePlayer={handleUpdatePlayer}
-              onDeletePlayer={handleDeletePlayer}
+            <Route
+              path="/inquiries"
+              element={
+                <InquiriesView
+                  inquiries={inquiries}
+                  onToggleInquiryStatus={handleToggleInquiryStatus}
+                />
+              }
             />
-          )}
-
-          {activeView === 'arena' && (
-            <ArenaView
-              leaderboard={ARENA_LEADERBOARD}
-              clubEvents={clubEvents}
-              onOpenAddTournament={() => setShowAddEventModal(true)}
-              onUpdateClubEvent={handleUpdateClubEvent}
+            <Route
+              path="/rsg-club"
+              element={<RsgClubView />}
             />
-          )}
-
-          {activeView === 'inquiries' && (
-            <InquiriesView
-              inquiries={inquiries}
-              onToggleInquiryStatus={handleToggleInquiryStatus}
+            <Route
+              path="/users"
+              element={
+                <UsersView
+                  users={users}
+                  searchQuery={searchQuery}
+                  activeRole={activeRole}
+                  onChangeActiveRole={setActiveRole}
+                  onOpenAddUser={() => setShowAddUserModal(true)}
+                  onUpdateUser={handleUpdateUser}
+                  onToggleUserStatus={handleToggleUserStatus}
+                  onDeleteUser={handleDeleteUser}
+                />
+              }
             />
-          )}
-
-          {activeView === 'settings' && (
-            <SettingsView
-              theme={theme}
-              onToggleTheme={() => setTheme((t) => (t === 'dark' ? 'light' : 'dark'))}
-              adminUser={ADMIN_USER}
-            />
-          )}
+            <Route path="*" element={<Navigate to="/" replace />} />
+          </Routes>
         </main>
       </div>
 
       {/* Modal: Add Pro Shop Product */}
       {showAddProductModal && (
         <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/70 backdrop-blur-md">
-          <div className="w-full max-w-md glass-card rounded-2xl p-6 relative">
+          <div className="w-full max-w-md glass-card rounded-2xl p-5 relative">
             <button
               onClick={() => setShowAddProductModal(false)}
               className="absolute top-4 right-4 p-1.5 rounded-lg text-[var(--text-muted)] hover:text-[var(--text-primary)] hover:bg-white/10 cursor-pointer"
             >
               <X className="w-4 h-4" />
             </button>
-            <h3 className="text-lg font-bold text-[var(--text-primary)] mb-1">
+            <h3 className="text-base font-bold text-[var(--text-primary)] mb-1">
               Add Pro Shop Product
             </h3>
-            <p className="text-sm text-[var(--text-muted)] mb-4">
+            <p className="text-xs text-[var(--text-muted)] mb-4">
               Catalog a new simulator studio, launch monitor, enclosure or gear item.
             </p>
-            <form onSubmit={handleCreateProduct} className="space-y-3.5">
+            <form onSubmit={handleCreateProduct} className="space-y-3">
               <div>
-                <label className="block text-sm font-semibold text-[var(--text-secondary)] mb-1">
+                <label className="block text-xs font-semibold text-[var(--text-secondary)] mb-1">
                   Product Title
                 </label>
                 <input
@@ -471,18 +467,18 @@ export default function App() {
                   value={newProdTitle}
                   onChange={(e) => setNewProdTitle(e.target.value)}
                   placeholder="e.g. RSG Pro Studio | Tour Bay"
-                  className="w-full px-3.5 py-2 rounded-xl glass-elevated text-base text-[var(--text-primary)] focus:outline-none"
+                  className="w-full px-3 py-2 rounded-xl glass-elevated text-sm text-[var(--text-primary)] focus:outline-none"
                 />
               </div>
               <div className="grid grid-cols-2 gap-3">
                 <div>
-                  <label className="block text-sm font-semibold text-[var(--text-secondary)] mb-1">
+                  <label className="block text-xs font-semibold text-[var(--text-secondary)] mb-1">
                     Category
                   </label>
                   <select
                     value={newProdCat}
                     onChange={(e) => setNewProdCat(e.target.value)}
-                    className="w-full px-3 py-2 rounded-xl glass-elevated text-base text-[var(--text-primary)] focus:outline-none"
+                    className="w-full px-3 py-2 rounded-xl glass-elevated text-sm text-[var(--text-primary)] focus:outline-none"
                   >
                     <option value="Studios">Studios</option>
                     <option value="Monitors">Monitors</option>
@@ -491,7 +487,7 @@ export default function App() {
                   </select>
                 </div>
                 <div>
-                  <label className="block text-sm font-semibold text-[var(--text-secondary)] mb-1">
+                  <label className="block text-xs font-semibold text-[var(--text-secondary)] mb-1">
                     Price (USD)
                   </label>
                   <input
@@ -499,12 +495,12 @@ export default function App() {
                     required
                     value={newProdPrice}
                     onChange={(e) => setNewProdPrice(e.target.value)}
-                    className="w-full px-3 py-2 rounded-xl glass-elevated text-base text-[var(--text-primary)] focus:outline-none"
+                    className="w-full px-3 py-2 rounded-xl glass-elevated text-sm text-[var(--text-primary)] focus:outline-none"
                   />
                 </div>
               </div>
               <div>
-                <label className="block text-sm font-semibold text-[var(--text-secondary)] mb-1">
+                <label className="block text-xs font-semibold text-[var(--text-secondary)] mb-1">
                   Initial Stock Units
                 </label>
                 <input
@@ -512,19 +508,130 @@ export default function App() {
                   required
                   value={newProdStock}
                   onChange={(e) => setNewProdStock(e.target.value)}
-                  className="w-full px-3.5 py-2 rounded-xl glass-elevated text-base text-[var(--text-primary)] focus:outline-none"
+                  className="w-full px-3 py-2 rounded-xl glass-elevated text-sm text-[var(--text-primary)] focus:outline-none"
                 />
               </div>
               <div className="pt-2 flex justify-end gap-2">
                 <button
                   type="button"
                   onClick={() => setShowAddProductModal(false)}
-                  className="glass-btn glass-btn-secondary px-4 py-2 text-sm"
+                  className="glass-btn glass-btn-secondary px-3.5 py-2 text-xs"
                 >
                   Cancel
                 </button>
-                <button type="submit" className="glass-btn glass-btn-primary px-4 py-2 text-sm">
+                <button type="submit" className="glass-btn glass-btn-primary px-3.5 py-2 text-xs">
                   Save to Catalog
+                </button>
+              </div>
+            </form>
+          </div>
+        </div>
+      )}
+
+      {/* Modal: Create Promo Coupon */}
+      {showAddCouponModal && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/70 backdrop-blur-md">
+          <div className="w-full max-w-md glass-card rounded-2xl p-5 relative">
+            <button
+              onClick={() => setShowAddCouponModal(false)}
+              className="absolute top-4 right-4 p-1.5 rounded-lg text-[var(--text-muted)] hover:text-[var(--text-primary)] hover:bg-white/10 cursor-pointer"
+            >
+              <X className="w-4 h-4" />
+            </button>
+            <h3 className="text-base font-bold text-[var(--text-primary)] mb-1">
+              Create Promo Coupon
+            </h3>
+            <p className="text-xs text-[var(--text-muted)] mb-4">
+              Add a checkout promo code or service discount for the RSG Pro Shop.
+            </p>
+            <form onSubmit={handleCreateCoupon} className="space-y-3">
+              <div className="grid grid-cols-2 gap-3">
+                <div>
+                  <label className="block text-xs font-semibold text-[var(--text-secondary)] mb-1">
+                    Coupon Code
+                  </label>
+                  <input
+                    type="text"
+                    required
+                    value={newCouponCode}
+                    onChange={(e) => setNewCouponCode(e.target.value)}
+                    placeholder="e.g. SPRING20"
+                    className="w-full px-3 py-2 rounded-xl glass-elevated text-sm text-[var(--text-primary)] uppercase focus:outline-none"
+                  />
+                </div>
+                <div>
+                  <label className="block text-xs font-semibold text-[var(--text-secondary)] mb-1">
+                    Discount Type
+                  </label>
+                  <select
+                    value={newCouponType}
+                    onChange={(e) => setNewCouponType(e.target.value)}
+                    className="w-full px-3 py-2 rounded-xl glass-elevated text-sm text-[var(--text-primary)] focus:outline-none"
+                  >
+                    <option value="Percentage">Percentage (%)</option>
+                    <option value="Fixed">Fixed ($)</option>
+                  </select>
+                </div>
+              </div>
+              <div>
+                <label className="block text-xs font-semibold text-[var(--text-secondary)] mb-1">
+                  Campaign Title
+                </label>
+                <input
+                  type="text"
+                  required
+                  value={newCouponTitle}
+                  onChange={(e) => setNewCouponTitle(e.target.value)}
+                  placeholder="e.g. Spring Simulator Event"
+                  className="w-full px-3 py-2 rounded-xl glass-elevated text-sm text-[var(--text-primary)] focus:outline-none"
+                />
+              </div>
+              <div className="grid grid-cols-2 gap-3">
+                <div>
+                  <label className="block text-xs font-semibold text-[var(--text-secondary)] mb-1">
+                    Value
+                  </label>
+                  <input
+                    type="number"
+                    required
+                    value={newCouponValue}
+                    onChange={(e) => setNewCouponValue(e.target.value)}
+                    className="w-full px-3 py-2 rounded-xl glass-elevated text-sm text-[var(--text-primary)] focus:outline-none"
+                  />
+                </div>
+                <div>
+                  <label className="block text-xs font-semibold text-[var(--text-secondary)] mb-1">
+                    Expires
+                  </label>
+                  <input
+                    type="text"
+                    value={newCouponExpires}
+                    onChange={(e) => setNewCouponExpires(e.target.value)}
+                    className="w-full px-3 py-2 rounded-xl glass-elevated text-sm text-[var(--text-primary)] focus:outline-none"
+                  />
+                </div>
+              </div>
+              <div>
+                <label className="block text-xs font-semibold text-[var(--text-secondary)] mb-1">
+                  Applies To
+                </label>
+                <input
+                  type="text"
+                  value={newCouponApplies}
+                  onChange={(e) => setNewCouponApplies(e.target.value)}
+                  className="w-full px-3 py-2 rounded-xl glass-elevated text-sm text-[var(--text-primary)] focus:outline-none"
+                />
+              </div>
+              <div className="pt-2 flex justify-end gap-2">
+                <button
+                  type="button"
+                  onClick={() => setShowAddCouponModal(false)}
+                  className="glass-btn glass-btn-secondary px-3.5 py-2 text-xs"
+                >
+                  Cancel
+                </button>
+                <button type="submit" className="glass-btn glass-btn-primary px-3.5 py-2 text-xs">
+                  Create Coupon
                 </button>
               </div>
             </form>
@@ -535,23 +642,23 @@ export default function App() {
       {/* Modal: Record Studio Settlement */}
       {showSettlementModal && (
         <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/70 backdrop-blur-md">
-          <div className="w-full max-w-md glass-card rounded-2xl p-6 relative">
+          <div className="w-full max-w-md glass-card rounded-2xl p-5 relative">
             <button
               onClick={() => setShowSettlementModal(false)}
               className="absolute top-4 right-4 p-1.5 rounded-lg text-[var(--text-muted)] hover:text-[var(--text-primary)] hover:bg-white/10 cursor-pointer"
             >
               <X className="w-4 h-4" />
             </button>
-            <h3 className="text-lg font-bold text-[var(--text-primary)] mb-1">
-              Record Studio Settlement
+            <h3 className="text-base font-bold text-[var(--text-primary)] mb-1">
+              Record Payment Settlement
             </h3>
-            <p className="text-sm text-[var(--text-muted)] mb-4">
+            <p className="text-xs text-[var(--text-muted)] mb-4">
               Log a new bank wire, Affirm financing, or card order settlement.
             </p>
-            <form onSubmit={handleCreateSettlement} className="space-y-3.5">
+            <form onSubmit={handleCreateSettlement} className="space-y-3">
               <div>
-                <label className="block text-sm font-semibold text-[var(--text-secondary)] mb-1">
-                  Golfer / Buyer Name
+                <label className="block text-xs font-semibold text-[var(--text-secondary)] mb-1">
+                  Customer Name
                 </label>
                 <input
                   type="text"
@@ -559,17 +666,17 @@ export default function App() {
                   value={newOrderCustomer}
                   onChange={(e) => setNewOrderCustomer(e.target.value)}
                   placeholder="e.g. Jordan Spieth"
-                  className="w-full px-3.5 py-2 rounded-xl glass-elevated text-base text-[var(--text-primary)] focus:outline-none"
+                  className="w-full px-3 py-2 rounded-xl glass-elevated text-sm text-[var(--text-primary)] focus:outline-none"
                 />
               </div>
               <div>
-                <label className="block text-sm font-semibold text-[var(--text-secondary)] mb-1">
+                <label className="block text-xs font-semibold text-[var(--text-secondary)] mb-1">
                   Product / Package
                 </label>
                 <select
                   value={newOrderProduct}
                   onChange={(e) => setNewOrderProduct(e.target.value)}
-                  className="w-full px-3 py-2 rounded-xl glass-elevated text-base text-[var(--text-primary)] focus:outline-none"
+                  className="w-full px-3 py-2 rounded-xl glass-elevated text-sm text-[var(--text-primary)] focus:outline-none"
                 >
                   {products.map((p) => (
                     <option key={p.id} value={p.title}>
@@ -580,13 +687,13 @@ export default function App() {
               </div>
               <div className="grid grid-cols-2 gap-3">
                 <div>
-                  <label className="block text-sm font-semibold text-[var(--text-secondary)] mb-1">
+                  <label className="block text-xs font-semibold text-[var(--text-secondary)] mb-1">
                     Payment Method
                   </label>
                   <select
                     value={newOrderMethod}
                     onChange={(e) => setNewOrderMethod(e.target.value)}
-                    className="w-full px-3 py-2 rounded-xl glass-elevated text-base text-[var(--text-primary)] focus:outline-none"
+                    className="w-full px-3 py-2 rounded-xl glass-elevated text-sm text-[var(--text-primary)] focus:outline-none"
                   >
                     <option value="Bank Wire">Bank Wire</option>
                     <option value="Affirm Financing">Affirm Financing</option>
@@ -595,15 +702,15 @@ export default function App() {
                   </select>
                 </div>
                 <div>
-                  <label className="block text-sm font-semibold text-[var(--text-secondary)] mb-1">
-                    Settlement (USD)
+                  <label className="block text-xs font-semibold text-[var(--text-secondary)] mb-1">
+                    Amount (USD)
                   </label>
                   <input
                     type="number"
                     required
                     value={newOrderAmount}
                     onChange={(e) => setNewOrderAmount(e.target.value)}
-                    className="w-full px-3 py-2 rounded-xl glass-elevated text-base text-[var(--text-primary)] focus:outline-none"
+                    className="w-full px-3 py-2 rounded-xl glass-elevated text-sm text-[var(--text-primary)] focus:outline-none"
                   />
                 </div>
               </div>
@@ -611,12 +718,12 @@ export default function App() {
                 <button
                   type="button"
                   onClick={() => setShowSettlementModal(false)}
-                  className="glass-btn glass-btn-secondary px-4 py-2 text-sm"
+                  className="glass-btn glass-btn-secondary px-3.5 py-2 text-xs"
                 >
                   Cancel
                 </button>
-                <button type="submit" className="glass-btn glass-btn-primary px-4 py-2 text-sm">
-                  Record Settlement
+                <button type="submit" className="glass-btn glass-btn-primary px-3.5 py-2 text-xs">
+                  Record Payment
                 </button>
               </div>
             </form>
@@ -624,309 +731,115 @@ export default function App() {
         </div>
       )}
 
-      {/* Modal: Add 4K LiDAR Course */}
-      {showAddCourseModal && (
+      {/* Modal: Add Red Stakes User */}
+      {showAddUserModal && (
         <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/70 backdrop-blur-md">
-          <div className="w-full max-w-md glass-card rounded-2xl p-6 relative">
+          <div className="w-full max-w-md glass-card rounded-2xl p-5 relative">
             <button
-              onClick={() => setShowAddCourseModal(false)}
+              onClick={() => setShowAddUserModal(false)}
               className="absolute top-4 right-4 p-1.5 rounded-lg text-[var(--text-muted)] hover:text-[var(--text-primary)] hover:bg-white/10 cursor-pointer"
             >
               <X className="w-4 h-4" />
             </button>
-            <h3 className="text-lg font-bold text-[var(--text-primary)] mb-1">
-              Add 4K LiDAR Course
+            <h3 className="text-base font-bold text-[var(--text-primary)] mb-1">
+              Add Red Stakes Member
             </h3>
-            <p className="text-sm text-[var(--text-muted)] mb-4">
-              Publish a new LiDAR-mapped course to the RSG Club library.
+            <p className="text-xs text-[var(--text-muted)] mb-4">
+              Provision a golfer, studio owner, swing coach, or admin account with role-based access.
             </p>
-            <form onSubmit={handleCreateCourse} className="space-y-3.5">
+            <form onSubmit={handleCreateUser} className="space-y-3">
               <div>
-                <label className="block text-sm font-semibold text-[var(--text-secondary)] mb-1">
-                  Course Name
+                <label className="block text-xs font-semibold text-[var(--text-secondary)] mb-1">
+                  Full Name
                 </label>
                 <input
                   type="text"
                   required
-                  value={newCourseName}
-                  onChange={(e) => setNewCourseName(e.target.value)}
-                  placeholder="e.g. Augusta Pines Championship"
-                  className="w-full px-3.5 py-2 rounded-xl glass-elevated text-base text-[var(--text-primary)] focus:outline-none"
+                  value={newUserName}
+                  onChange={(e) => setNewUserName(e.target.value)}
+                  placeholder="e.g. Jordan Mercer"
+                  className="w-full px-3 py-2 rounded-xl glass-elevated text-sm text-[var(--text-primary)] focus:outline-none"
                 />
               </div>
               <div>
-                <label className="block text-sm font-semibold text-[var(--text-secondary)] mb-1">
-                  Location
+                <label className="block text-xs font-semibold text-[var(--text-secondary)] mb-1">
+                  Email Address
                 </label>
                 <input
-                  type="text"
+                  type="email"
                   required
-                  value={newCourseLoc}
-                  onChange={(e) => setNewCourseLoc(e.target.value)}
-                  placeholder="e.g. Bandon, OR"
-                  className="w-full px-3.5 py-2 rounded-xl glass-elevated text-base text-[var(--text-primary)] focus:outline-none"
+                  value={newUserEmail}
+                  onChange={(e) => setNewUserEmail(e.target.value)}
+                  placeholder="jordan@redstakesgolf.com"
+                  className="w-full px-3 py-2 rounded-xl glass-elevated text-sm text-[var(--text-primary)] focus:outline-none"
                 />
               </div>
               <div className="grid grid-cols-2 gap-3">
                 <div>
-                  <label className="block text-sm font-semibold text-[var(--text-secondary)] mb-1">
-                    Par
-                  </label>
-                  <input
-                    type="number"
-                    required
-                    value={newCoursePar}
-                    onChange={(e) => setNewCoursePar(e.target.value)}
-                    className="w-full px-3 py-2 rounded-xl glass-elevated text-base text-[var(--text-primary)] focus:outline-none"
-                  />
-                </div>
-                <div>
-                  <label className="block text-sm font-semibold text-[var(--text-secondary)] mb-1">
-                    Yardage
-                  </label>
-                  <input
-                    type="text"
-                    required
-                    value={newCourseYardage}
-                    onChange={(e) => setNewCourseYardage(e.target.value)}
-                    className="w-full px-3 py-2 rounded-xl glass-elevated text-base text-[var(--text-primary)] focus:outline-none"
-                  />
-                </div>
-              </div>
-              <div>
-                <label className="block text-sm font-semibold text-[var(--text-secondary)] mb-1">
-                  Difficulty / Profile
-                </label>
-                <input
-                  type="text"
-                  value={newCourseDiff}
-                  onChange={(e) => setNewCourseDiff(e.target.value)}
-                  className="w-full px-3.5 py-2 rounded-xl glass-elevated text-base text-[var(--text-primary)] focus:outline-none"
-                />
-              </div>
-              <div className="pt-2 flex justify-end gap-2">
-                <button
-                  type="button"
-                  onClick={() => setShowAddCourseModal(false)}
-                  className="glass-btn glass-btn-secondary px-4 py-2 text-sm"
-                >
-                  Cancel
-                </button>
-                <button type="submit" className="glass-btn glass-btn-primary px-4 py-2 text-sm">
-                  Add Course
-                </button>
-              </div>
-            </form>
-          </div>
-        </div>
-      )}
-
-      {/* Modal: Add RSG Club Event / Arena Tournament */}
-      {showAddEventModal && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/70 backdrop-blur-md">
-          <div className="w-full max-w-md glass-card rounded-2xl p-6 relative">
-            <button
-              onClick={() => setShowAddEventModal(false)}
-              className="absolute top-4 right-4 p-1.5 rounded-lg text-[var(--text-muted)] hover:text-[var(--text-primary)] hover:bg-white/10 cursor-pointer"
-            >
-              <X className="w-4 h-4" />
-            </button>
-            <h3 className="text-lg font-bold text-[var(--text-primary)] mb-1">
-              Add Club Event / Tournament
-            </h3>
-            <p className="text-sm text-[var(--text-muted)] mb-4">
-              Schedule a new RSG Club challenge or Arena live-stakes tournament.
-            </p>
-            <form onSubmit={handleCreateEvent} className="space-y-3.5">
-              <div>
-                <label className="block text-sm font-semibold text-[var(--text-secondary)] mb-1">
-                  Event / Tournament Title
-                </label>
-                <input
-                  type="text"
-                  required
-                  value={newEventTitle}
-                  onChange={(e) => setNewEventTitle(e.target.value)}
-                  placeholder="e.g. Winter Classic — Pebble Bay"
-                  className="w-full px-3.5 py-2 rounded-xl glass-elevated text-base text-[var(--text-primary)] focus:outline-none"
-                />
-              </div>
-              <div>
-                <label className="block text-sm font-semibold text-[var(--text-secondary)] mb-1">
-                  Course
-                </label>
-                <select
-                  value={newEventCourse}
-                  onChange={(e) => setNewEventCourse(e.target.value)}
-                  className="w-full px-3 py-2 rounded-xl glass-elevated text-base text-[var(--text-primary)] focus:outline-none"
-                >
-                  {courses.map((c) => (
-                    <option key={c.id} value={c.name}>
-                      {c.name}
-                    </option>
-                  ))}
-                </select>
-              </div>
-              <div className="grid grid-cols-2 gap-3">
-                <div>
-                  <label className="block text-sm font-semibold text-[var(--text-secondary)] mb-1">
-                    Format
-                  </label>
-                  <input
-                    type="text"
-                    value={newEventMeta}
-                    onChange={(e) => setNewEventMeta(e.target.value)}
-                    className="w-full px-3 py-2 rounded-xl glass-elevated text-base text-[var(--text-primary)] focus:outline-none"
-                  />
-                </div>
-                <div>
-                  <label className="block text-sm font-semibold text-[var(--text-secondary)] mb-1">
-                    Prize Pool
-                  </label>
-                  <input
-                    type="text"
-                    value={newEventPrize}
-                    onChange={(e) => setNewEventPrize(e.target.value)}
-                    className="w-full px-3 py-2 rounded-xl glass-elevated text-base text-[var(--text-primary)] focus:outline-none"
-                  />
-                </div>
-              </div>
-              <div className="pt-2 flex justify-end gap-2">
-                <button
-                  type="button"
-                  onClick={() => setShowAddEventModal(false)}
-                  className="glass-btn glass-btn-secondary px-4 py-2 text-sm"
-                >
-                  Cancel
-                </button>
-                <button type="submit" className="glass-btn glass-btn-primary px-4 py-2 text-sm">
-                  Create Event
-                </button>
-              </div>
-            </form>
-          </div>
-        </div>
-      )}
-
-      {/* Modal: Add Player / Member */}
-      {showAddPlayerModal && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/70 backdrop-blur-md">
-          <div className="w-full max-w-md glass-card rounded-2xl p-6 relative">
-            <button
-              onClick={() => setShowAddPlayerModal(false)}
-              className="absolute top-4 right-4 p-1.5 rounded-lg text-[var(--text-muted)] hover:text-[var(--text-primary)] hover:bg-white/10 cursor-pointer"
-            >
-              <X className="w-4 h-4" />
-            </button>
-            <h3 className="text-lg font-bold text-[var(--text-primary)] mb-1">
-              Add Player / RSG Member
-            </h3>
-            <p className="text-sm text-[var(--text-muted)] mb-4">
-              Register a new golfer, RSG Club Lifetime member, or studio owner.
-            </p>
-            <form onSubmit={handleCreatePlayer} className="space-y-3.5">
-              <div className="grid grid-cols-2 gap-3">
-                <div>
-                  <label className="block text-sm font-semibold text-[var(--text-secondary)] mb-1">
-                    Player Name
-                  </label>
-                  <input
-                    type="text"
-                    required
-                    value={newPlayerName}
-                    onChange={(e) => setNewPlayerName(e.target.value)}
-                    placeholder="e.g. Jordan Bell"
-                    className="w-full px-3 py-2 rounded-xl glass-elevated text-base text-[var(--text-primary)] focus:outline-none"
-                  />
-                </div>
-                <div>
-                  <label className="block text-sm font-semibold text-[var(--text-secondary)] mb-1">
-                    Handle
-                  </label>
-                  <input
-                    type="text"
-                    value={newPlayerHandle}
-                    onChange={(e) => setNewPlayerHandle(e.target.value)}
-                    placeholder="@jbell_golf"
-                    className="w-full px-3 py-2 rounded-xl glass-elevated text-base text-[var(--text-primary)] focus:outline-none"
-                  />
-                </div>
-              </div>
-              <div className="grid grid-cols-2 gap-3">
-                <div>
-                  <label className="block text-sm font-semibold text-[var(--text-secondary)] mb-1">
+                  <label className="block text-xs font-semibold text-[var(--text-secondary)] mb-1">
                     Role
                   </label>
                   <select
-                    value={newPlayerRole}
-                    onChange={(e) => setNewPlayerRole(e.target.value)}
-                    className="w-full px-3 py-2 rounded-xl glass-elevated text-base text-[var(--text-primary)] focus:outline-none"
+                    value={newUserRole}
+                    onChange={(e) => setNewUserRole(e.target.value)}
+                    className="w-full px-3 py-2 rounded-xl glass-elevated text-sm text-[var(--text-primary)] focus:outline-none"
                   >
-                    <option value="Golfer / Club">Golfer / Club</option>
-                    <option value="Studio Owner">Studio Owner</option>
-                    <option value="Coach">Coach</option>
-                    <option value="Admin">Admin</option>
+                    {Object.keys(ROLE_PERMISSIONS).map((r) => (
+                      <option key={r} value={r} className="bg-[var(--bg-card-solid)]">
+                        {r}
+                      </option>
+                    ))}
                   </select>
                 </div>
                 <div>
-                  <label className="block text-sm font-semibold text-[var(--text-secondary)] mb-1">
-                    Handicap
+                  <label className="block text-xs font-semibold text-[var(--text-secondary)] mb-1">
+                    Handicap Index
                   </label>
                   <input
                     type="text"
-                    value={newPlayerHcp}
-                    onChange={(e) => setNewPlayerHcp(e.target.value)}
-                    className="w-full px-3 py-2 rounded-xl glass-elevated text-base text-[var(--text-primary)] focus:outline-none"
+                    value={newUserHandicap}
+                    onChange={(e) => setNewUserHandicap(e.target.value)}
+                    placeholder="4.2"
+                    className="w-full px-3 py-2 rounded-xl glass-elevated text-sm text-[var(--text-primary)] focus:outline-none"
                   />
                 </div>
               </div>
-              <div>
-                <label className="block text-sm font-semibold text-[var(--text-secondary)] mb-1">
-                  Membership Tier
-                </label>
-                <select
-                  value={newPlayerTier}
-                  onChange={(e) => setNewPlayerTier(e.target.value)}
-                  className="w-full px-3 py-2 rounded-xl glass-elevated text-base text-[var(--text-primary)] focus:outline-none"
-                >
-                  <option value="RSG Club Lifetime">RSG Club Lifetime</option>
-                  <option value="RSG Founder">RSG Founder</option>
-                  <option value="Pro Studio | Club Edition">Pro Studio | Club Edition</option>
-                  <option value="RSG One | Studio Edition">RSG One | Studio Edition</option>
-                </select>
-              </div>
-              <div>
-                <label className="block text-sm font-semibold text-[var(--text-secondary)] mb-1">
-                  Home Studio / Bay
-                </label>
-                <input
-                  type="text"
-                  value={newPlayerStudio}
-                  onChange={(e) => setNewPlayerStudio(e.target.value)}
-                  className="w-full px-3.5 py-2 rounded-xl glass-elevated text-base text-[var(--text-primary)] focus:outline-none"
-                />
-              </div>
-              <div>
-                <label className="block text-sm font-semibold text-[var(--text-secondary)] mb-1">
-                  Bag Specs Summary
-                </label>
-                <input
-                  type="text"
-                  value={newPlayerBag}
-                  onChange={(e) => setNewPlayerBag(e.target.value)}
-                  className="w-full px-3.5 py-2 rounded-xl glass-elevated text-base text-[var(--text-primary)] focus:outline-none"
-                />
+              <div className="grid grid-cols-2 gap-3">
+                <div>
+                  <label className="block text-xs font-semibold text-[var(--text-secondary)] mb-1">
+                    Club Tier / Hardware
+                  </label>
+                  <input
+                    type="text"
+                    value={newUserTier}
+                    onChange={(e) => setNewUserTier(e.target.value)}
+                    placeholder="RSG Club Lifetime"
+                    className="w-full px-3 py-2 rounded-xl glass-elevated text-sm text-[var(--text-primary)] focus:outline-none"
+                  />
+                </div>
+                <div>
+                  <label className="block text-xs font-semibold text-[var(--text-secondary)] mb-1">
+                    Home Studio / Bay
+                  </label>
+                  <input
+                    type="text"
+                    value={newUserStudio}
+                    onChange={(e) => setNewUserStudio(e.target.value)}
+                    placeholder="Bay 01 • Detroit Metro"
+                    className="w-full px-3 py-2 rounded-xl glass-elevated text-sm text-[var(--text-primary)] focus:outline-none"
+                  />
+                </div>
               </div>
               <div className="pt-2 flex justify-end gap-2">
                 <button
                   type="button"
-                  onClick={() => setShowAddPlayerModal(false)}
-                  className="glass-btn glass-btn-secondary px-4 py-2 text-sm"
+                  onClick={() => setShowAddUserModal(false)}
+                  className="glass-btn glass-btn-secondary px-3.5 py-2 text-xs"
                 >
                   Cancel
                 </button>
-                <button type="submit" className="glass-btn glass-btn-primary px-4 py-2 text-sm">
-                  Add Member
+                <button type="submit" className="glass-btn glass-btn-primary px-3.5 py-2 text-xs">
+                  Create User
                 </button>
               </div>
             </form>

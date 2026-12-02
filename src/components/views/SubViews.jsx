@@ -23,8 +23,10 @@ import {
   Upload,
   Link2,
   Check,
+  Tag,
 } from 'lucide-react';
 import { ImpactRadarSVG } from '../charts/Charts';
+import { RSG_CLUB_TIERS, RSG_POLICIES } from '../../data/dashboardData';
 
 export function ProShopView({
   products,
@@ -133,8 +135,9 @@ export function ProShopView({
     e.preventDefault();
     if (!editForm) return;
     const primaryImage = (editForm.gallery && editForm.gallery[0]) || editForm.image;
+    const { _itemNum, _itemCode, _gallery, ...cleanForm } = editForm;
     const updated = {
-      ...editForm,
+      ...cleanForm,
       image: primaryImage,
       price: Number(editForm.price) || 0,
       stock: Number(editForm.stock) || 0,
@@ -142,9 +145,9 @@ export function ProShopView({
     onUpdateProduct(updated);
     setSelectedProduct({
       ...updated,
-      _itemNum: updated.itemNumber || selectedProduct._itemNum,
-      _itemCode: updated.itemCode || selectedProduct._itemCode,
-      _gallery: updated.gallery || [primaryImage],
+      _itemNum: updated.itemNumber || _itemNum,
+      _itemCode: updated.itemCode || _itemCode,
+      _gallery: updated.gallery || _gallery || [primaryImage],
     });
     setIsEditing(false);
   };
@@ -233,7 +236,7 @@ export function ProShopView({
               </tr>
             </thead>
             <tbody className="divide-y divide-[var(--border-subtle)] text-sm sm:text-[15px]">
-              {filtered.map((product) => (
+              {filtered.map((product, idx) => (
                 <tr
                   key={product.id}
                   onClick={() => openDrawer(product)}
@@ -279,67 +282,84 @@ export function ProShopView({
 
                   <td className="py-3.5 px-4 whitespace-nowrap">
                     <span
-                      className={`inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-xs font-semibold border ${
-                        product.stock <= 5
-                          ? 'bg-amber-500/15 text-amber-600 dark:text-amber-400 border-amber-500/25'
-                          : 'bg-emerald-500/15 text-emerald-600 dark:text-emerald-400 border-emerald-500/25'
-                      }`}
+                      className={`inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-xs font-semibold border ${product.stock <= 5
+                        ? 'bg-amber-500/15 text-amber-600 dark:text-amber-400 border-amber-500/25'
+                        : 'bg-emerald-500/15 text-emerald-600 dark:text-emerald-400 border-emerald-500/25'
+                        }`}
                     >
                       <span className="w-1.5 h-1.5 rounded-full bg-current" />
                       {product.stock <= 5 ? 'Low Stock' : 'Active'}
                     </span>
                   </td>
 
-                  <td className="py-3.5 px-4 text-right whitespace-nowrap relative">
-                    <button
-                      onClick={(e) => {
-                        e.stopPropagation();
-                        setOpenMenuId(openMenuId === product.id ? null : product.id);
-                      }}
-                      className="p-1.5 rounded-lg text-[var(--text-muted)] hover:text-[var(--text-primary)] hover:bg-black/5 dark:hover:bg-white/10 cursor-pointer"
-                      aria-label="Product actions"
-                    >
-                      <MoreVertical className="w-4 h-4" />
-                    </button>
+                  <td className="py-3.5 px-4 text-right whitespace-nowrap">
+                    <div className="relative inline-block">
+                      <button
+                        type="button"
+                        onClick={(e) => {
+                          e.stopPropagation();
+                          setOpenMenuId(openMenuId === product.id ? null : product.id);
+                        }}
+                        className="p-1.5 rounded-lg text-[var(--text-muted)] hover:text-[var(--text-primary)] hover:bg-black/5 dark:hover:bg-white/10 cursor-pointer"
+                        aria-label="Product actions"
+                      >
+                        <MoreVertical className="w-4 h-4" />
+                      </button>
 
-                    {openMenuId === product.id && (
-                      <>
-                        <div
-                          onClick={(e) => {
-                            e.stopPropagation();
-                            setOpenMenuId(null);
-                          }}
-                          className="fixed inset-0 z-30"
-                        />
-                        <div
-                          onClick={(e) => e.stopPropagation()}
-                          className="absolute right-4 top-11 z-40 w-44 rounded-xl bg-[var(--bg-card-solid)] border border-[var(--border-strong)] shadow-2xl py-1.5 text-left"
-                        >
-                          <button
-                            onClick={() => openDrawer(product, false)}
-                            className="w-full px-3.5 py-2 text-xs font-medium text-[var(--text-primary)] hover:bg-black/5 dark:hover:bg-white/10 flex items-center gap-2.5 cursor-pointer"
+                      {openMenuId === product.id && (
+                        <>
+                          <div
+                            onClick={(e) => {
+                              e.stopPropagation();
+                              setOpenMenuId(null);
+                            }}
+                            className="fixed inset-0 z-30"
+                          />
+                          <div
+                            onClick={(e) => e.stopPropagation()}
+                            className={`absolute right-0 ${filtered.length > 3 && idx >= filtered.length - 2
+                              ? 'bottom-10'
+                              : 'top-10'
+                              } z-40 w-44 rounded-xl bg-[var(--bg-card-solid)] border border-[var(--border-strong)] shadow-2xl py-1.5 text-left`}
                           >
-                            <Eye className="w-3.5 h-3.5 text-[var(--text-muted)]" />
-                            View Details
-                          </button>
-                          <button
-                            onClick={() => openDrawer(product, true)}
-                            className="w-full px-3.5 py-2 text-xs font-medium text-[var(--text-primary)] hover:bg-black/5 dark:hover:bg-white/10 flex items-center gap-2.5 cursor-pointer"
-                          >
-                            <Pencil className="w-3.5 h-3.5 text-[var(--text-muted)]" />
-                            Edit Product
-                          </button>
-                          <div className="my-1 border-t border-[var(--border-subtle)]" />
-                          <button
-                            onClick={() => handleDelete(product.id)}
-                            className="w-full px-3.5 py-2 text-xs font-semibold text-red-500 hover:bg-red-500/10 flex items-center gap-2.5 cursor-pointer"
-                          >
-                            <Trash2 className="w-3.5 h-3.5" />
-                            Delete
-                          </button>
-                        </div>
-                      </>
-                    )}
+                            <button
+                              type="button"
+                              onClick={(e) => {
+                                e.stopPropagation();
+                                openDrawer(product, false);
+                              }}
+                              className="w-full px-3.5 py-2 text-xs font-medium text-[var(--text-primary)] hover:bg-black/5 dark:hover:bg-white/10 flex items-center gap-2.5 cursor-pointer"
+                            >
+                              <Eye className="w-3.5 h-3.5 text-[var(--text-muted)]" />
+                              View Details
+                            </button>
+                            <button
+                              type="button"
+                              onClick={(e) => {
+                                e.stopPropagation();
+                                openDrawer(product, true);
+                              }}
+                              className="w-full px-3.5 py-2 text-xs font-medium text-[var(--text-primary)] hover:bg-black/5 dark:hover:bg-white/10 flex items-center gap-2.5 cursor-pointer"
+                            >
+                              <Pencil className="w-3.5 h-3.5 text-[var(--text-muted)]" />
+                              Edit Product
+                            </button>
+                            <div className="my-1 border-t border-[var(--border-subtle)]" />
+                            <button
+                              type="button"
+                              onClick={(e) => {
+                                e.stopPropagation();
+                                handleDelete(product.id);
+                              }}
+                              className="w-full px-3.5 py-2 text-xs font-semibold text-red-500 hover:bg-red-500/10 flex items-center gap-2.5 cursor-pointer"
+                            >
+                              <Trash2 className="w-3.5 h-3.5" />
+                              Delete
+                            </button>
+                          </div>
+                        </>
+                      )}
+                    </div>
                   </td>
                 </tr>
               ))}
@@ -350,430 +370,410 @@ export function ProShopView({
 
       {/* Right Slide-Over Drawer for Product Inspection & Editing */}
       {selectedProduct && (
-        <div
-          onClick={closeDrawer}
-          className="fixed inset-0 z-50 flex justify-end bg-black/50 backdrop-blur-sm"
+        <SideDrawer
+          badge={isEditing ? 'EDIT PRODUCT' : `ITEM ${selectedProduct._itemNum}`}
+          subtitleBadge={
+            isEditing
+              ? `Item ${selectedProduct._itemNum}`
+              : `${selectedProduct.category} • ${selectedProduct._itemCode}`
+          }
+          title={isEditing ? 'Edit Product' : selectedProduct.title}
+          subtitle={
+            isEditing
+              ? `Update details for Item ${selectedProduct._itemNum}: ${selectedProduct.title}`
+              : undefined
+          }
+          onClose={closeDrawer}
+          footer={
+            !isEditing || !editForm ? (
+              <>
+                <button
+                  type="button"
+                  onClick={closeDrawer}
+                  className="glass-btn glass-btn-secondary px-4 py-2 text-sm"
+                >
+                  Close
+                </button>
+                <button
+                  type="button"
+                  onClick={() => openDrawer(selectedProduct, true)}
+                  className="glass-btn glass-btn-primary px-4 py-2 text-sm"
+                >
+                  <Pencil className="w-3.5 h-3.5" />
+                  Edit Product
+                </button>
+              </>
+            ) : (
+              <>
+                <button
+                  type="button"
+                  onClick={() => setIsEditing(false)}
+                  className="glass-btn glass-btn-secondary px-4 py-2 text-sm"
+                >
+                  Cancel
+                </button>
+                <button
+                  type="submit"
+                  form="edit-product-form"
+                  className="glass-btn glass-btn-primary px-4 py-2 text-sm"
+                >
+                  <Check className="w-3.5 h-3.5" />
+                  SAVE PRODUCT
+                </button>
+              </>
+            )
+          }
         >
-          <div
-            onClick={(e) => e.stopPropagation()}
-            className="w-full max-w-[662px] h-full bg-[var(--bg-card-solid)] border-l border-[var(--border-subtle)] shadow-2xl flex flex-col justify-between overflow-hidden"
-          >
-            {/* Drawer Header */}
-            <div
-              className="px-6 py-5 text-white flex items-start justify-between gap-4 shrink-0"
-              style={{
-                background:
-                  'radial-gradient(circle at 15% 20%, rgba(220, 38, 38, 0.35) 0%, transparent 55%), linear-gradient(135deg, #121722 0%, #1f2634 100%)',
-              }}
-            >
-              <div className="min-w-0">
-                <div className="flex flex-wrap items-center gap-2 text-xs font-semibold">
-                  <span className="px-2 py-0.5 rounded-md bg-amber-400 text-slate-950 font-bold font-mono-tech">
-                    {isEditing ? 'EDIT PRODUCT' : `ITEM ${selectedProduct._itemNum}`}
-                  </span>
-                  <span className="text-slate-300">
-                    {isEditing
-                      ? `Item ${selectedProduct._itemNum}`
-                      : `${selectedProduct.category} • ${selectedProduct._itemCode}`}
-                  </span>
-                </div>
-                <h3 className="text-lg font-bold text-white mt-2 leading-snug">
-                  {isEditing ? 'Edit Product' : selectedProduct.title}
-                </h3>
-                {isEditing && (
-                  <p className="text-xs text-slate-300 mt-0.5 truncate">
-                    Update details for Item {selectedProduct._itemNum}: {selectedProduct.title}
-                  </p>
-                )}
+          {!isEditing || !editForm ? (
+            <>
+              {/* Product Image Card */}
+              <div className="rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-elevated)] overflow-hidden relative">
+                <img
+                  src={selectedProduct.image}
+                  alt={selectedProduct.title}
+                  className="w-full h-80 object-cover"
+                />
+                <span className="absolute bottom-3 left-3 px-2.5 py-1 rounded-md bg-slate-900/85 text-white text-xs font-semibold">
+                  {selectedProduct.badge}
+                </span>
               </div>
 
-              <button
-                onClick={closeDrawer}
-                className="p-1.5 rounded-lg bg-white/10 hover:bg-white/20 text-white transition-colors cursor-pointer shrink-0"
-                aria-label="Close product drawer"
-              >
-                <X className="w-4 h-4" />
-              </button>
-            </div>
+              {/* Price & Sensor Banner */}
+              <div className="rounded-2xl border border-amber-500/25 bg-amber-500/10 p-4 flex items-center justify-between gap-3">
+                <div>
+                  <div className="text-xs font-bold tracking-wider uppercase text-[var(--text-muted)]">
+                    PRO SHOP LISTED PRICE
+                  </div>
+                  <div className="text-2xl font-bold font-mono-tech text-[var(--text-primary)] mt-0.5">
+                    ${Number(selectedProduct.price).toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
+                  </div>
+                </div>
+                <div className="text-right">
+                  <div className="text-xs font-bold tracking-wider uppercase text-[var(--text-muted)]">
+                    SENSOR / EDITION
+                  </div>
+                  <div className="text-sm font-bold text-emerald-600 dark:text-emerald-400 mt-1">
+                    {selectedProduct.sensorBadge}
+                  </div>
+                  <div className="text-xs text-[var(--text-muted)]">
+                    {selectedProduct.deliveryStatus}
+                  </div>
+                </div>
+              </div>
 
-            {/* Drawer Body */}
-            <div className="flex-1 overflow-y-auto p-6 space-y-5">
-              {!isEditing || !editForm ? (
-                <>
-                  {/* Product Image Card */}
-                  <div className="rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-elevated)] overflow-hidden relative">
-                    <img
-                      src={selectedProduct.image}
-                      alt={selectedProduct.title}
-                      className="w-full h-80 object-cover"
-                    />
-                    <span className="absolute bottom-3 left-3 px-2.5 py-1 rounded-md bg-slate-900/85 text-white text-xs font-semibold">
-                      {selectedProduct.badge}
+              {/* Specs Dossier */}
+              <div className="rounded-2xl border border-[var(--border-subtle)] overflow-hidden">
+                <div className="px-4 py-3 bg-[var(--bg-elevated)] border-b border-[var(--border-subtle)] flex items-center justify-between">
+                  <span className="text-xs font-bold tracking-wider uppercase text-[var(--text-primary)]">
+                    STUDIO &amp; HARDWARE DOSSIER
+                  </span>
+                  <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-xs font-semibold bg-emerald-500/15 text-emerald-600 dark:text-emerald-400">
+                    <span className="w-1.5 h-1.5 rounded-full bg-current" />
+                    Active
+                  </span>
+                </div>
+                <div className="divide-y divide-[var(--border-subtle)] text-sm">
+                  <div className="px-4 py-3 flex justify-between gap-4">
+                    <span className="text-[var(--text-muted)] font-semibold uppercase text-xs">
+                      ITEM NUMBER
+                    </span>
+                    <span className="font-mono-tech font-semibold text-[var(--text-primary)]">
+                      {selectedProduct._itemNum}
                     </span>
                   </div>
+                  <div className="px-4 py-3 flex justify-between gap-4">
+                    <span className="text-[var(--text-muted)] font-semibold uppercase text-xs">
+                      ITEM CODE
+                    </span>
+                    <span className="font-mono-tech font-semibold text-[var(--text-primary)]">
+                      {selectedProduct._itemCode}
+                    </span>
+                  </div>
+                  <div className="px-4 py-3 flex justify-between gap-4">
+                    <span className="text-[var(--text-muted)] font-semibold uppercase text-xs">
+                      TAGLINE
+                    </span>
+                    <span className="font-medium text-[var(--text-primary)] text-right">
+                      {selectedProduct.tagline}
+                    </span>
+                  </div>
+                  <div className="px-4 py-3 flex justify-between gap-4">
+                    <span className="text-[var(--text-muted)] font-semibold uppercase text-xs">
+                      STOCK UNITS
+                    </span>
+                    <span className="font-mono-tech font-semibold text-[var(--text-primary)]">
+                      {selectedProduct.stock >= 500 ? 'Unlimited' : selectedProduct.stock}
+                    </span>
+                  </div>
+                  <div className="px-4 py-3 flex justify-between gap-4">
+                    <span className="text-[var(--text-muted)] font-semibold uppercase text-xs">
+                      REQUIREMENTS
+                    </span>
+                    <span className="text-[var(--text-secondary)] text-right">
+                      {selectedProduct.requirements}
+                    </span>
+                  </div>
+                </div>
+              </div>
+            </>
+          ) : (
+            <form id="edit-product-form" onSubmit={handleSaveEdit} className="space-y-5">
+              {/* Product Images & Gallery Section */}
+              <div className="space-y-3">
+                <div className="flex items-center justify-between">
+                  <span className="text-xs font-bold tracking-wider uppercase text-[var(--text-primary)]">
+                    PRODUCT IMAGES &amp; GALLERY ({(editForm.gallery || []).length})
+                  </span>
+                  <span className="text-xs text-[var(--text-muted)]">
+                    {(editForm.gallery || []).length} Photo{(editForm.gallery || []).length === 1 ? '' : 's'} Uploaded
+                  </span>
+                </div>
 
-                  {/* Price & Sensor Banner */}
-                  <div className="rounded-2xl border border-amber-500/25 bg-amber-500/10 p-4 flex items-center justify-between gap-3">
-                    <div>
-                      <div className="text-xs font-bold tracking-wider uppercase text-[var(--text-muted)]">
-                        PRO SHOP LISTED PRICE
-                      </div>
-                      <div className="text-2xl font-bold font-mono-tech text-[var(--text-primary)] mt-0.5">
-                        ${Number(selectedProduct.price).toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
-                      </div>
-                    </div>
-                    <div className="text-right">
-                      <div className="text-xs font-bold tracking-wider uppercase text-[var(--text-muted)]">
-                        SENSOR / EDITION
-                      </div>
-                      <div className="text-sm font-bold text-emerald-600 dark:text-emerald-400 mt-1">
-                        {selectedProduct.sensorBadge}
-                      </div>
-                      <div className="text-xs text-[var(--text-muted)]">
-                        {selectedProduct.deliveryStatus}
-                      </div>
-                    </div>
+                <div className="rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-elevated)] p-3.5 space-y-3">
+                  <div className="flex items-center justify-between gap-2">
+                    <span className="text-xs text-[var(--text-secondary)] font-medium">
+                      Gallery Photos (First image is Primary Cover)
+                    </span>
+                    <input
+                      ref={fileInputRef}
+                      type="file"
+                      accept="image/*"
+                      multiple
+                      onChange={handleUploadFiles}
+                      className="hidden"
+                    />
+                    <button
+                      type="button"
+                      onClick={() => fileInputRef.current?.click()}
+                      className="glass-btn glass-btn-primary px-3 py-1.5 text-xs"
+                    >
+                      <Upload className="w-3.5 h-3.5" />
+                      Upload More
+                    </button>
                   </div>
 
-                  {/* Specs Dossier */}
-                  <div className="rounded-2xl border border-[var(--border-subtle)] overflow-hidden">
-                    <div className="px-4 py-3 bg-[var(--bg-elevated)] border-b border-[var(--border-subtle)] flex items-center justify-between">
-                      <span className="text-xs font-bold tracking-wider uppercase text-[var(--text-primary)]">
-                        STUDIO &amp; HARDWARE DOSSIER
-                      </span>
-                      <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-xs font-semibold bg-emerald-500/15 text-emerald-600 dark:text-emerald-400">
-                        <span className="w-1.5 h-1.5 rounded-full bg-current" />
-                        Active
-                      </span>
-                    </div>
-                    <div className="divide-y divide-[var(--border-subtle)] text-sm">
-                      <div className="px-4 py-3 flex justify-between gap-4">
-                        <span className="text-[var(--text-muted)] font-semibold uppercase text-xs">
-                          ITEM NUMBER
-                        </span>
-                        <span className="font-mono-tech font-semibold text-[var(--text-primary)]">
-                          {selectedProduct._itemNum}
-                        </span>
-                      </div>
-                      <div className="px-4 py-3 flex justify-between gap-4">
-                        <span className="text-[var(--text-muted)] font-semibold uppercase text-xs">
-                          ITEM CODE
-                        </span>
-                        <span className="font-mono-tech font-semibold text-[var(--text-primary)]">
-                          {selectedProduct._itemCode}
-                        </span>
-                      </div>
-                      <div className="px-4 py-3 flex justify-between gap-4">
-                        <span className="text-[var(--text-muted)] font-semibold uppercase text-xs">
-                          TAGLINE
-                        </span>
-                        <span className="font-medium text-[var(--text-primary)] text-right">
-                          {selectedProduct.tagline}
-                        </span>
-                      </div>
-                      <div className="px-4 py-3 flex justify-between gap-4">
-                        <span className="text-[var(--text-muted)] font-semibold uppercase text-xs">
-                          STOCK UNITS
-                        </span>
-                        <span className="font-mono-tech font-semibold text-[var(--text-primary)]">
-                          {selectedProduct.stock >= 500 ? 'Unlimited' : selectedProduct.stock}
-                        </span>
-                      </div>
-                      <div className="px-4 py-3 flex justify-between gap-4">
-                        <span className="text-[var(--text-muted)] font-semibold uppercase text-xs">
-                          REQUIREMENTS
-                        </span>
-                        <span className="text-[var(--text-secondary)] text-right">
-                          {selectedProduct.requirements}
-                        </span>
-                      </div>
-                    </div>
-                  </div>
-                </>
-              ) : (
-                <form id="edit-product-form" onSubmit={handleSaveEdit} className="space-y-5">
-                  {/* Product Images & Gallery Section */}
-                  <div className="space-y-3">
-                    <div className="flex items-center justify-between">
-                      <span className="text-xs font-bold tracking-wider uppercase text-[var(--text-primary)]">
-                        PRODUCT IMAGES &amp; GALLERY ({(editForm.gallery || []).length})
-                      </span>
-                      <span className="text-xs text-[var(--text-muted)]">
-                        {(editForm.gallery || []).length} Photo{(editForm.gallery || []).length === 1 ? '' : 's'} Uploaded
-                      </span>
-                    </div>
-
-                    <div className="rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-elevated)] p-3.5 space-y-3">
-                      <div className="flex items-center justify-between gap-2">
-                        <span className="text-xs text-[var(--text-secondary)] font-medium">
-                          Gallery Photos (First image is Primary Cover)
-                        </span>
-                        <input
-                          ref={fileInputRef}
-                          type="file"
-                          accept="image/*"
-                          multiple
-                          onChange={handleUploadFiles}
-                          className="hidden"
+                  <div className="grid grid-cols-3 gap-2.5">
+                    {(editForm.gallery || []).map((imgUrl, idx) => (
+                      <div
+                        key={`${imgUrl}-${idx}`}
+                        className="relative aspect-square rounded-xl border border-[var(--border-subtle)] bg-white overflow-hidden group"
+                      >
+                        <img
+                          src={imgUrl}
+                          alt={`Gallery ${idx + 1}`}
+                          className="w-full h-full object-cover"
                         />
+                        {idx === 0 && (
+                          <span className="absolute top-1.5 left-1.5 px-1.5 py-0.5 rounded bg-slate-900/90 text-white text-[10px] font-bold">
+                            PRIMARY
+                          </span>
+                        )}
                         <button
                           type="button"
-                          onClick={() => fileInputRef.current?.click()}
-                          className="glass-btn glass-btn-primary px-3 py-1.5 text-xs"
+                          onClick={() => handleRemoveGalleryImage(idx)}
+                          className="absolute top-1.5 right-1.5 p-1 rounded-md bg-white/90 text-red-600 shadow hover:bg-red-600 hover:text-white transition-colors cursor-pointer"
+                          title="Remove photo"
                         >
-                          <Upload className="w-3.5 h-3.5" />
-                          Upload More
+                          <Trash2 className="w-3 h-3" />
                         </button>
                       </div>
+                    ))}
 
-                      <div className="grid grid-cols-3 gap-2.5">
-                        {(editForm.gallery || []).map((imgUrl, idx) => (
-                          <div
-                            key={`${imgUrl}-${idx}`}
-                            className="relative aspect-square rounded-xl border border-[var(--border-subtle)] bg-white overflow-hidden group"
-                          >
-                            <img
-                              src={imgUrl}
-                              alt={`Gallery ${idx + 1}`}
-                              className="w-full h-full object-cover"
-                            />
-                            {idx === 0 && (
-                              <span className="absolute top-1.5 left-1.5 px-1.5 py-0.5 rounded bg-slate-900/90 text-white text-[10px] font-bold">
-                                PRIMARY
-                              </span>
-                            )}
-                            <button
-                              type="button"
-                              onClick={() => handleRemoveGalleryImage(idx)}
-                              className="absolute top-1.5 right-1.5 p-1 rounded-md bg-white/90 text-red-600 shadow hover:bg-red-600 hover:text-white transition-colors cursor-pointer"
-                              title="Remove photo"
-                            >
-                              <Trash2 className="w-3 h-3" />
-                            </button>
-                          </div>
-                        ))}
-
-                        <button
-                          type="button"
-                          onClick={() => fileInputRef.current?.click()}
-                          className="aspect-square rounded-xl border-2 border-dashed border-[var(--border-strong)] flex flex-col items-center justify-center gap-1 text-xs text-[var(--text-muted)] hover:text-[var(--text-primary)] hover:border-red-500/50 transition-colors cursor-pointer"
-                        >
-                          <Plus className="w-4 h-4" />
-                          <span>Add Photo</span>
-                        </button>
-                      </div>
-
-                      <div className="pt-2 border-t border-[var(--border-subtle)]">
-                        <div className="flex items-center gap-1.5 text-[11px] font-bold tracking-wider uppercase text-[var(--text-muted)] mb-1.5">
-                          <Link2 className="w-3.5 h-3.5" />
-                          OR ADD IMAGE VIA DIRECT WEB LINK
-                        </div>
-                        <div className="flex gap-2">
-                          <input
-                            type="url"
-                            value={imageUrlInput}
-                            onChange={(e) => setImageUrlInput(e.target.value)}
-                            placeholder="https://.../studio-photo.jpg"
-                            className="flex-1 px-3 py-1.5 rounded-xl glass-card text-xs text-[var(--text-primary)] focus:outline-none"
-                          />
-                          <button
-                            type="button"
-                            onClick={handleAddImageUrl}
-                            className="glass-btn glass-btn-secondary px-3 py-1.5 text-xs shrink-0"
-                          >
-                            + Add Link
-                          </button>
-                        </div>
-                      </div>
-                    </div>
+                    <button
+                      type="button"
+                      onClick={() => fileInputRef.current?.click()}
+                      className="aspect-square rounded-xl border-2 border-dashed border-[var(--border-strong)] flex flex-col items-center justify-center gap-1 text-xs text-[var(--text-muted)] hover:text-[var(--text-primary)] hover:border-red-500/50 transition-colors cursor-pointer"
+                    >
+                      <Plus className="w-4 h-4" />
+                      <span>Add Photo</span>
+                    </button>
                   </div>
 
-                  {/* Product Information Section */}
-                  <div className="space-y-3 pt-1">
-                    <div className="text-xs font-bold tracking-wider uppercase text-[var(--text-primary)]">
-                      PRODUCT INFORMATION
+                  <div className="pt-2 border-t border-[var(--border-subtle)]">
+                    <div className="flex items-center gap-1.5 text-[11px] font-bold tracking-wider uppercase text-[var(--text-muted)] mb-1.5">
+                      <Link2 className="w-3.5 h-3.5" />
+                      OR ADD IMAGE VIA DIRECT WEB LINK
                     </div>
-
-                    <div>
-                      <label className="block text-xs font-bold uppercase text-[var(--text-muted)] mb-1">
-                        PRODUCT NAME *
-                      </label>
+                    <div className="flex gap-2">
                       <input
-                        type="text"
-                        required
-                        value={editForm.title}
-                        onChange={(e) => setEditForm({ ...editForm, title: e.target.value })}
-                        className="w-full px-3.5 py-2 rounded-xl glass-elevated text-sm text-[var(--text-primary)] focus:outline-none"
+                        type="url"
+                        value={imageUrlInput}
+                        onChange={(e) => setImageUrlInput(e.target.value)}
+                        placeholder="https://.../studio-photo.jpg"
+                        className="flex-1 px-3 py-1.5 rounded-xl glass-card text-xs text-[var(--text-primary)] focus:outline-none"
                       />
-                    </div>
-
-                    <div className="grid grid-cols-2 gap-3">
-                      <div>
-                        <label className="block text-xs font-bold uppercase text-[var(--text-muted)] mb-1">
-                          ITEM NUMBER *
-                        </label>
-                        <input
-                          type="text"
-                          required
-                          value={editForm.itemNumber || ''}
-                          onChange={(e) => setEditForm({ ...editForm, itemNumber: e.target.value })}
-                          className="w-full px-3 py-2 rounded-xl glass-elevated text-sm font-mono-tech text-[var(--text-primary)] focus:outline-none"
-                        />
-                      </div>
-                      <div>
-                        <label className="block text-xs font-bold uppercase text-[var(--text-muted)] mb-1">
-                          ITEM CODE
-                        </label>
-                        <input
-                          type="text"
-                          value={editForm.itemCode || ''}
-                          onChange={(e) => setEditForm({ ...editForm, itemCode: e.target.value })}
-                          className="w-full px-3 py-2 rounded-xl glass-elevated text-sm font-mono-tech text-[var(--text-primary)] focus:outline-none"
-                        />
-                      </div>
-                    </div>
-
-                    <div className="grid grid-cols-2 gap-3">
-                      <div>
-                        <label className="block text-xs font-bold uppercase text-[var(--text-muted)] mb-1">
-                          CATEGORY *
-                        </label>
-                        <select
-                          value={editForm.category}
-                          onChange={(e) => setEditForm({ ...editForm, category: e.target.value })}
-                          className="w-full px-3 py-2 rounded-xl glass-elevated text-sm text-[var(--text-primary)] focus:outline-none"
-                        >
-                          <option value="Studios">Studios</option>
-                          <option value="Monitors">Monitors</option>
-                          <option value="Bays">Bays</option>
-                          <option value="Gear">Gear</option>
-                        </select>
-                      </div>
-                      <div>
-                        <label className="block text-xs font-bold uppercase text-[var(--text-muted)] mb-1">
-                          PRICE (USD) *
-                        </label>
-                        <input
-                          type="number"
-                          step="0.01"
-                          required
-                          value={editForm.price}
-                          onChange={(e) => setEditForm({ ...editForm, price: e.target.value })}
-                          className="w-full px-3 py-2 rounded-xl glass-elevated text-sm font-mono-tech text-[var(--text-primary)] focus:outline-none"
-                        />
-                      </div>
-                    </div>
-
-                    <div className="grid grid-cols-2 gap-3">
-                      <div>
-                        <label className="block text-xs font-bold uppercase text-[var(--text-muted)] mb-1">
-                          INVENTORY STOCK *
-                        </label>
-                        <input
-                          type="number"
-                          required
-                          value={editForm.stock}
-                          onChange={(e) => setEditForm({ ...editForm, stock: e.target.value })}
-                          className="w-full px-3 py-2 rounded-xl glass-elevated text-sm font-mono-tech text-[var(--text-primary)] focus:outline-none"
-                        />
-                      </div>
-                      <div>
-                        <label className="block text-xs font-bold uppercase text-[var(--text-muted)] mb-1">
-                          SENSOR / SPEC
-                        </label>
-                        <input
-                          type="text"
-                          value={editForm.sensorBadge}
-                          onChange={(e) => setEditForm({ ...editForm, sensorBadge: e.target.value })}
-                          className="w-full px-3 py-2 rounded-xl glass-elevated text-sm text-[var(--text-primary)] focus:outline-none"
-                        />
-                      </div>
-                    </div>
-
-                    <div>
-                      <label className="block text-xs font-bold uppercase text-[var(--text-muted)] mb-1">
-                        DELIVERY STATUS
-                      </label>
-                      <input
-                        type="text"
-                        value={editForm.deliveryStatus}
-                        onChange={(e) => setEditForm({ ...editForm, deliveryStatus: e.target.value })}
-                        className="w-full px-3.5 py-2 rounded-xl glass-elevated text-sm text-[var(--text-primary)] focus:outline-none"
-                      />
-                    </div>
-
-                    <div>
-                      <label className="block text-xs font-bold uppercase text-[var(--text-muted)] mb-1">
-                        SPACE &amp; SYSTEM REQUIREMENTS
-                      </label>
-                      <input
-                        type="text"
-                        value={editForm.requirements}
-                        onChange={(e) => setEditForm({ ...editForm, requirements: e.target.value })}
-                        className="w-full px-3.5 py-2 rounded-xl glass-elevated text-sm text-[var(--text-primary)] focus:outline-none"
-                      />
+                      <button
+                        type="button"
+                        onClick={handleAddImageUrl}
+                        className="glass-btn glass-btn-secondary px-3 py-1.5 text-xs shrink-0"
+                      >
+                        + Add Link
+                      </button>
                     </div>
                   </div>
-                </form>
-              )}
-            </div>
+                </div>
+              </div>
 
-            {/* Drawer Footer */}
-            <div className="px-6 py-4 border-t border-[var(--border-subtle)] bg-[var(--bg-card-solid)] flex items-center justify-between gap-3 shrink-0">
-              {!isEditing || !editForm ? (
-                <>
-                  <button
-                    type="button"
-                    onClick={closeDrawer}
-                    className="glass-btn glass-btn-secondary px-4 py-2 text-sm"
-                  >
-                    Close
-                  </button>
-                  <button
-                    type="button"
-                    onClick={() => {
-                      setEditForm({
-                        ...selectedProduct,
-                        itemNumber: selectedProduct._itemNum,
-                        itemCode: selectedProduct._itemCode,
-                        gallery: selectedProduct._gallery || [selectedProduct.image],
-                      });
-                      setIsEditing(true);
-                    }}
-                    className="glass-btn glass-btn-primary px-4 py-2 text-sm"
-                  >
-                    <Pencil className="w-3.5 h-3.5" />
-                    Edit Product
-                  </button>
-                </>
-              ) : (
-                <>
-                  <button
-                    type="button"
-                    onClick={() => setIsEditing(false)}
-                    className="glass-btn glass-btn-secondary px-4 py-2 text-sm"
-                  >
-                    Cancel
-                  </button>
-                  <button
-                    type="submit"
-                    form="edit-product-form"
-                    className="glass-btn glass-btn-primary px-4 py-2 text-sm"
-                  >
-                    <Check className="w-3.5 h-3.5" />
-                    SAVE PRODUCT
-                  </button>
-                </>
-              )}
-            </div>
-          </div>
-        </div>
+              {/* Product Information Section */}
+              <div className="space-y-3 pt-1">
+                <div className="text-xs font-bold tracking-wider uppercase text-[var(--text-primary)]">
+                  PRODUCT INFORMATION
+                </div>
+
+                <div>
+                  <label className="block text-xs font-bold uppercase text-[var(--text-muted)] mb-1">
+                    PRODUCT NAME *
+                  </label>
+                  <input
+                    type="text"
+                    required
+                    value={editForm.title || ''}
+                    onChange={(e) => setEditForm({ ...editForm, title: e.target.value })}
+                    className="w-full px-3.5 py-2 rounded-xl glass-elevated text-sm text-[var(--text-primary)] focus:outline-none"
+                  />
+                </div>
+
+                <div className="grid grid-cols-2 gap-3">
+                  <div>
+                    <label className="block text-xs font-bold uppercase text-[var(--text-muted)] mb-1">
+                      TAGLINE
+                    </label>
+                    <input
+                      type="text"
+                      value={editForm.tagline || ''}
+                      onChange={(e) => setEditForm({ ...editForm, tagline: e.target.value })}
+                      className="w-full px-3 py-2 rounded-xl glass-elevated text-sm text-[var(--text-primary)] focus:outline-none"
+                    />
+                  </div>
+                  <div>
+                    <label className="block text-xs font-bold uppercase text-[var(--text-muted)] mb-1">
+                      BADGE LABEL
+                    </label>
+                    <input
+                      type="text"
+                      value={editForm.badge || ''}
+                      onChange={(e) => setEditForm({ ...editForm, badge: e.target.value })}
+                      className="w-full px-3 py-2 rounded-xl glass-elevated text-sm text-[var(--text-primary)] focus:outline-none"
+                    />
+                  </div>
+                </div>
+
+                <div className="grid grid-cols-2 gap-3">
+                  <div>
+                    <label className="block text-xs font-bold uppercase text-[var(--text-muted)] mb-1">
+                      ITEM NUMBER *
+                    </label>
+                    <input
+                      type="text"
+                      required
+                      value={editForm.itemNumber || ''}
+                      onChange={(e) => setEditForm({ ...editForm, itemNumber: e.target.value })}
+                      className="w-full px-3 py-2 rounded-xl glass-elevated text-sm font-mono-tech text-[var(--text-primary)] focus:outline-none"
+                    />
+                  </div>
+                  <div>
+                    <label className="block text-xs font-bold uppercase text-[var(--text-muted)] mb-1">
+                      ITEM CODE
+                    </label>
+                    <input
+                      type="text"
+                      value={editForm.itemCode || ''}
+                      onChange={(e) => setEditForm({ ...editForm, itemCode: e.target.value })}
+                      className="w-full px-3 py-2 rounded-xl glass-elevated text-sm font-mono-tech text-[var(--text-primary)] focus:outline-none"
+                    />
+                  </div>
+                </div>
+
+                <div className="grid grid-cols-2 gap-3">
+                  <div>
+                    <label className="block text-xs font-bold uppercase text-[var(--text-muted)] mb-1">
+                      CATEGORY *
+                    </label>
+                    <select
+                      value={editForm.category}
+                      onChange={(e) => setEditForm({ ...editForm, category: e.target.value })}
+                      className="w-full px-3 py-2 rounded-xl glass-elevated text-sm text-[var(--text-primary)] focus:outline-none"
+                    >
+                      <option value="Studios">Studios</option>
+                      <option value="Monitors">Monitors</option>
+                      <option value="Bays">Bays</option>
+                      <option value="Gear">Gear</option>
+                    </select>
+                  </div>
+                  <div>
+                    <label className="block text-xs font-bold uppercase text-[var(--text-muted)] mb-1">
+                      PRICE (USD) *
+                    </label>
+                    <input
+                      type="number"
+                      step="0.01"
+                      required
+                      value={editForm.price}
+                      onChange={(e) => setEditForm({ ...editForm, price: e.target.value })}
+                      className="w-full px-3 py-2 rounded-xl glass-elevated text-sm font-mono-tech text-[var(--text-primary)] focus:outline-none"
+                    />
+                  </div>
+                </div>
+
+                <div className="grid grid-cols-2 gap-3">
+                  <div>
+                    <label className="block text-xs font-bold uppercase text-[var(--text-muted)] mb-1">
+                      INVENTORY STOCK *
+                    </label>
+                    <input
+                      type="number"
+                      required
+                      value={editForm.stock}
+                      onChange={(e) => setEditForm({ ...editForm, stock: e.target.value })}
+                      className="w-full px-3 py-2 rounded-xl glass-elevated text-sm font-mono-tech text-[var(--text-primary)] focus:outline-none"
+                    />
+                  </div>
+                  <div>
+                    <label className="block text-xs font-bold uppercase text-[var(--text-muted)] mb-1">
+                      SENSOR / SPEC
+                    </label>
+                    <input
+                      type="text"
+                      value={editForm.sensorBadge || ''}
+                      onChange={(e) => setEditForm({ ...editForm, sensorBadge: e.target.value })}
+                      className="w-full px-3 py-2 rounded-xl glass-elevated text-sm text-[var(--text-primary)] focus:outline-none"
+                    />
+                  </div>
+                </div>
+
+                <div>
+                  <label className="block text-xs font-bold uppercase text-[var(--text-muted)] mb-1">
+                    DELIVERY STATUS
+                  </label>
+                  <input
+                    type="text"
+                    value={editForm.deliveryStatus || ''}
+                    onChange={(e) => setEditForm({ ...editForm, deliveryStatus: e.target.value })}
+                    className="w-full px-3.5 py-2 rounded-xl glass-elevated text-sm text-[var(--text-primary)] focus:outline-none"
+                  />
+                </div>
+
+                <div>
+                  <label className="block text-xs font-bold uppercase text-[var(--text-muted)] mb-1">
+                    SPACE &amp; SYSTEM REQUIREMENTS
+                  </label>
+                  <input
+                    type="text"
+                    value={editForm.requirements || ''}
+                    onChange={(e) => setEditForm({ ...editForm, requirements: e.target.value })}
+                    className="w-full px-3.5 py-2 rounded-xl glass-elevated text-sm text-[var(--text-primary)] focus:outline-none"
+                  />
+                </div>
+              </div>
+            </form>
+          )}
+        </SideDrawer>
       )}
     </div>
   );
 }
 
-function SideDrawer({ badge, subtitleBadge, title, subtitle, onClose, children, footer }) {
+export function SideDrawer({ badge, subtitleBadge, title, subtitle, onClose, children, footer }) {
   return createPortal(
     <div
       onClick={onClose}
@@ -879,7 +879,7 @@ export function CoursesClubView({
             4K LiDAR Courses &amp; Live Wager Club Platform
           </h2>
           <p className="text-sm text-[var(--text-muted)] mt-1">
-            All 8+ flagship courses, ongoing LiDAR additions, wager matches, and charity tournaments — $750 one-time or included free in Club Edition Studios.
+            All 36+ flagship courses, 4 driving ranges, weekly wager matches, and charity tournaments — $750 one-time or included free in Club Edition Studios.
           </p>
         </div>
         <div className="flex items-center gap-4 shrink-0">
@@ -888,6 +888,40 @@ export function CoursesClubView({
             <div className="text-xs text-[var(--text-muted)]">Lifetime License</div>
           </div>
         </div>
+      </div>
+
+      {/* RSG Club Core vs. Premium/Lifetime Tiers */}
+      <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+        {RSG_CLUB_TIERS.map((tier, idx) => (
+          <div
+            key={tier.id}
+            className={`glass-card rounded-2xl p-5 border-t-2 ${idx === 1 ? 'border-t-emerald-400' : 'border-t-slate-400/50'
+              }`}
+          >
+            <div className="flex items-start justify-between gap-2 mb-2">
+              <div>
+                <div className="text-base font-bold text-[var(--text-primary)]">{tier.name}</div>
+                <div className="text-xs text-[var(--text-muted)]">{tier.sublabel}</div>
+              </div>
+              <span
+                className={`px-2.5 py-0.5 rounded-full text-xs font-mono-tech font-bold border shrink-0 ${idx === 1
+                  ? 'bg-emerald-500/15 text-emerald-400 border-emerald-500/25'
+                  : 'bg-slate-500/15 text-[var(--text-secondary)] border-slate-500/25'
+                  }`}
+              >
+                {tier.priceLabel}
+              </span>
+            </div>
+            <ul className="mt-3 space-y-1.5 text-sm text-[var(--text-secondary)]">
+              {tier.highlights.map((item) => (
+                <li key={item} className="flex items-center gap-2">
+                  <CheckCircle2 className="w-3.5 h-3.5 text-emerald-400 shrink-0" />
+                  <span>{item}</span>
+                </li>
+              ))}
+            </ul>
+          </div>
+        ))}
       </div>
 
       {/* Courses Grid */}
@@ -1290,9 +1324,8 @@ export function OrdersView({
             <button
               key={st}
               onClick={() => setStatusFilter(st)}
-              className={`px-3.5 py-1.5 rounded-xl text-sm font-semibold cursor-pointer ${
-                statusFilter === st ? 'glass-btn-primary' : 'glass-btn-secondary'
-              }`}
+              className={`px-3.5 py-1.5 rounded-xl text-sm font-semibold cursor-pointer ${statusFilter === st ? 'glass-btn-primary' : 'glass-btn-secondary'
+                }`}
             >
               {st}
             </button>
@@ -1350,13 +1383,12 @@ export function OrdersView({
                 </td>
                 <td className="py-3.5 pr-4 whitespace-nowrap">
                   <span
-                    className={`px-2.5 py-0.5 rounded-full text-xs font-semibold border ${
-                      order.status === 'Paid'
-                        ? 'bg-emerald-500/15 text-emerald-400 border-emerald-500/25'
-                        : order.status === 'In Production'
+                    className={`px-2.5 py-0.5 rounded-full text-xs font-semibold border ${order.status === 'Paid'
+                      ? 'bg-emerald-500/15 text-emerald-400 border-emerald-500/25'
+                      : order.status === 'In Production'
                         ? 'bg-cyan-500/15 text-cyan-400 border-cyan-500/25'
                         : 'bg-amber-500/15 text-amber-400 border-amber-500/25'
-                    }`}
+                      }`}
                   >
                     {order.status}
                   </span>
@@ -1440,9 +1472,8 @@ export function OrdersView({
                   key={st}
                   type="button"
                   onClick={() => handleStatusChange(selectedOrder.id, st)}
-                  className={`py-2 px-2 rounded-xl text-xs font-semibold cursor-pointer ${
-                    selectedOrder.status === st ? 'glass-btn-primary' : 'glass-btn-secondary'
-                  }`}
+                  className={`py-2 px-2 rounded-xl text-xs font-semibold cursor-pointer ${selectedOrder.status === st ? 'glass-btn-primary' : 'glass-btn-secondary'
+                    }`}
                 >
                   {st}
                 </button>
@@ -1499,13 +1530,12 @@ export function TelemetryView({ telemetryShots, bays, onUpdateBay }) {
                 {bay.id}
               </span>
               <span
-                className={`px-2 py-0.5 rounded-full text-xs font-bold border ${
-                  bay.status === 'Active Session'
-                    ? 'bg-emerald-500/15 text-emerald-400 border-emerald-500/25'
-                    : bay.status === 'Calibrating'
+                className={`px-2 py-0.5 rounded-full text-xs font-bold border ${bay.status === 'Active Session'
+                  ? 'bg-emerald-500/15 text-emerald-400 border-emerald-500/25'
+                  : bay.status === 'Calibrating'
                     ? 'bg-amber-500/15 text-amber-400 border-amber-500/25'
                     : 'bg-slate-500/15 text-[var(--text-muted)] border-slate-500/25'
-                }`}
+                  }`}
               >
                 {bay.status}
               </span>
@@ -1528,9 +1558,8 @@ export function TelemetryView({ telemetryShots, bays, onUpdateBay }) {
             <button
               key={key}
               onClick={() => setSelectedClub(key)}
-              className={`px-4 py-2 rounded-xl text-sm font-semibold cursor-pointer ${
-                selectedClub === key ? 'glass-btn-primary' : 'glass-btn-secondary'
-              }`}
+              className={`px-4 py-2 rounded-xl text-sm font-semibold cursor-pointer ${selectedClub === key ? 'glass-btn-primary' : 'glass-btn-secondary'
+                }`}
             >
               {telemetryShots[key].club}
             </button>
@@ -1686,9 +1715,8 @@ export function TelemetryView({ telemetryShots, bays, onUpdateBay }) {
                   key={st}
                   type="button"
                   onClick={() => handleBayUpdate({ status: st })}
-                  className={`py-2 px-2 rounded-xl text-xs font-semibold cursor-pointer ${
-                    selectedBay.status === st ? 'glass-btn-primary' : 'glass-btn-secondary'
-                  }`}
+                  className={`py-2 px-2 rounded-xl text-xs font-semibold cursor-pointer ${selectedBay.status === st ? 'glass-btn-primary' : 'glass-btn-secondary'
+                    }`}
                 >
                   {st}
                 </button>
@@ -1706,9 +1734,8 @@ export function TelemetryView({ telemetryShots, bays, onUpdateBay }) {
                   key={lt}
                   type="button"
                   onClick={() => handleBayUpdate({ lighting: lt })}
-                  className={`py-2 px-2 rounded-xl text-xs font-semibold cursor-pointer ${
-                    selectedBay.lighting === lt ? 'glass-btn-primary' : 'glass-btn-secondary'
-                  }`}
+                  className={`py-2 px-2 rounded-xl text-xs font-semibold cursor-pointer ${selectedBay.lighting === lt ? 'glass-btn-primary' : 'glass-btn-secondary'
+                    }`}
                 >
                   {lt}
                 </button>
@@ -1918,9 +1945,8 @@ export function PlayersView({
               setRoleTab(tab.id);
               setRoleDropdown('All');
             }}
-            className={`px-3.5 py-1.5 rounded-full text-xs font-semibold transition-all cursor-pointer ${
-              roleTab === tab.id ? 'glass-btn-primary' : 'glass-btn-secondary'
-            }`}
+            className={`px-3.5 py-1.5 rounded-full text-xs font-semibold transition-all cursor-pointer ${roleTab === tab.id ? 'glass-btn-primary' : 'glass-btn-secondary'
+              }`}
           >
             {tab.label}
           </button>
@@ -2037,11 +2063,10 @@ export function PlayersView({
 
                     <td className="py-3.5 px-4 whitespace-nowrap">
                       <span
-                        className={`inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-xs font-semibold border ${
-                          acctStatus === 'Active'
-                            ? 'bg-emerald-500/15 text-emerald-600 dark:text-emerald-400 border-emerald-500/25'
-                            : 'bg-red-500/15 text-red-500 border-red-500/25'
-                        }`}
+                        className={`inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-xs font-semibold border ${acctStatus === 'Active'
+                          ? 'bg-emerald-500/15 text-emerald-600 dark:text-emerald-400 border-emerald-500/25'
+                          : 'bg-red-500/15 text-red-500 border-red-500/25'
+                          }`}
                       >
                         <span className="w-1.5 h-1.5 rounded-full bg-current" />
                         {acctStatus}
@@ -2194,11 +2219,10 @@ export function PlayersView({
                 <div className="p-4 rounded-xl glass-elevated">
                   <div className="text-xs text-[var(--text-muted)]">ACCOUNT STATUS</div>
                   <div
-                    className={`text-base font-bold mt-1 ${
-                      (selectedPlayer.status || 'Active') === 'Active'
-                        ? 'text-emerald-500'
-                        : 'text-red-500'
-                    }`}
+                    className={`text-base font-bold mt-1 ${(selectedPlayer.status || 'Active') === 'Active'
+                      ? 'text-emerald-500'
+                      : 'text-red-500'
+                      }`}
                   >
                     {selectedPlayer.status || 'Active'}
                   </div>
@@ -2365,11 +2389,10 @@ export function ArenaView({
                   setSelectedRow(row);
                   setVerifiedScorecard(false);
                 }}
-                className={`cursor-pointer transition-colors ${
-                  row.isUser
-                    ? 'bg-red-500/10 hover:bg-red-500/15'
-                    : 'hover:bg-black/[0.03] dark:hover:bg-white/[0.03]'
-                }`}
+                className={`cursor-pointer transition-colors ${row.isUser
+                  ? 'bg-red-500/10 hover:bg-red-500/15'
+                  : 'hover:bg-black/[0.03] dark:hover:bg-white/[0.03]'
+                  }`}
               >
                 <td className="py-3 pr-3 font-mono-tech font-bold">#{row.rank}</td>
                 <td className="py-3 pr-3 font-semibold text-[var(--text-primary)]">
@@ -2553,11 +2576,10 @@ export function InquiriesView({ inquiries, onToggleInquiryStatus }) {
                 {inq.channel}
               </span>
               <span
-                className={`px-2 py-0.5 rounded-full text-xs font-bold border ${
-                  inq.status === 'Unread'
-                    ? 'bg-red-500/15 text-red-400 border-red-500/25'
-                    : 'bg-emerald-500/15 text-emerald-400 border-emerald-500/25'
-                }`}
+                className={`px-2 py-0.5 rounded-full text-xs font-bold border ${inq.status === 'Unread'
+                  ? 'bg-red-500/15 text-red-400 border-red-500/25'
+                  : 'bg-emerald-500/15 text-emerald-400 border-emerald-500/25'
+                  }`}
               >
                 {inq.status}
               </span>
@@ -2607,9 +2629,8 @@ export function SettingsView({ theme, onToggleTheme, adminUser }) {
               <button
                 key={opt}
                 onClick={() => setSensorFps(opt)}
-                className={`px-3.5 py-2 rounded-xl text-sm font-semibold cursor-pointer ${
-                  sensorFps === opt ? 'glass-btn-primary' : 'glass-btn-secondary'
-                }`}
+                className={`px-3.5 py-2 rounded-xl text-sm font-semibold cursor-pointer ${sensorFps === opt ? 'glass-btn-primary' : 'glass-btn-secondary'
+                  }`}
               >
                 <Radio className="w-3.5 h-3.5 inline mr-1.5" />
                 {opt}
@@ -2627,9 +2648,8 @@ export function SettingsView({ theme, onToggleTheme, adminUser }) {
               <button
                 key={preset}
                 onClick={() => setLighting(preset)}
-                className={`px-3.5 py-2 rounded-xl text-sm font-semibold cursor-pointer ${
-                  lighting === preset ? 'glass-btn-primary' : 'glass-btn-secondary'
-                }`}
+                className={`px-3.5 py-2 rounded-xl text-sm font-semibold cursor-pointer ${lighting === preset ? 'glass-btn-primary' : 'glass-btn-secondary'
+                  }`}
               >
                 {preset}
               </button>
@@ -2679,6 +2699,325 @@ export function SettingsView({ theme, onToggleTheme, adminUser }) {
             <div className="text-sm text-[var(--text-muted)] mt-0.5">{adminUser.email}</div>
             <div className="text-sm text-[var(--text-muted)]">{adminUser.studio}</div>
           </div>
+        </div>
+
+        <div className="pt-2 border-t border-[var(--border-subtle)] space-y-2.5">
+          <div className="text-xs font-bold uppercase tracking-wider text-[var(--text-muted)]">
+            RSG Storefront, HQ &amp; Guarantee Policies
+          </div>
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5 text-sm">
+            <div className="p-3 rounded-xl glass-elevated">
+              <div className="text-xs text-[var(--text-muted)]">HQ &amp; Manufacturing</div>
+              <div className="font-semibold text-[var(--text-primary)] mt-0.5">
+                {RSG_POLICIES.origin}
+              </div>
+              <div className="text-xs text-[var(--text-secondary)] mt-0.5">
+                {RSG_POLICIES.hqAddress}
+              </div>
+            </div>
+            <div className="p-3 rounded-xl glass-elevated">
+              <div className="text-xs text-[var(--text-muted)]">Customer Guarantee</div>
+              <div className="font-semibold text-emerald-400 mt-0.5">
+                {RSG_POLICIES.guarantee}
+              </div>
+              <div className="text-xs text-[var(--text-secondary)] mt-0.5">
+                Avg. Rating: {RSG_POLICIES.avgRating}
+              </div>
+            </div>
+            <div className="sm:col-span-2 p-3 rounded-xl glass-elevated">
+              <div className="text-xs text-[var(--text-muted)]">Community &amp; Service Discount</div>
+              <div className="font-semibold text-[var(--text-primary)] mt-0.5">
+                {RSG_POLICIES.heroDiscount}
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  );
+}
+
+export function CouponsView({
+  coupons,
+  searchQuery,
+  onOpenAddCoupon,
+  onToggleCouponStatus,
+  onDeleteCoupon,
+}) {
+  const [statusFilter, setStatusFilter] = useState('All');
+  const q = (searchQuery || '').trim().toLowerCase();
+
+  const filtered = coupons.filter((c) => {
+    const matchStatus = statusFilter === 'All' || c.status === statusFilter;
+    const matchQ =
+      !q ||
+      c.code.toLowerCase().includes(q) ||
+      c.title.toLowerCase().includes(q) ||
+      c.appliesTo.toLowerCase().includes(q);
+    return matchStatus && matchQ;
+  });
+
+  return (
+    <div className="space-y-4">
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        <div className="flex flex-wrap gap-2">
+          {['All', 'Active', 'Paused', 'Expired'].map((st) => (
+            <button
+              key={st}
+              onClick={() => setStatusFilter(st)}
+              className={`px-3.5 py-1.5 rounded-xl text-xs font-semibold cursor-pointer ${statusFilter === st ? 'glass-btn-primary' : 'glass-btn-secondary'
+                }`}
+            >
+              {st}
+            </button>
+          ))}
+        </div>
+
+        <button
+          onClick={onOpenAddCoupon}
+          className="glass-btn glass-btn-primary px-3.5 py-2 text-xs"
+        >
+          <Plus className="w-3.5 h-3.5" />
+          Create Coupon
+        </button>
+      </div>
+
+      <div className="glass-card rounded-2xl overflow-hidden">
+        <div className="overflow-x-auto">
+          <table className="w-full text-left border-collapse">
+            <thead>
+              <tr className="border-b border-[var(--border-subtle)] text-[11px] font-bold tracking-wider text-[var(--text-muted)] uppercase">
+                <th className="py-3 px-4">CODE</th>
+                <th className="py-3 px-4">CAMPAIGN</th>
+                <th className="py-3 px-4">DISCOUNT</th>
+                <th className="py-3 px-4">APPLIES TO</th>
+                <th className="py-3 px-4">REDEMPTIONS</th>
+                <th className="py-3 px-4">EXPIRES</th>
+                <th className="py-3 px-4">STATUS</th>
+                <th className="py-3 px-4 text-right">ACTIONS</th>
+              </tr>
+            </thead>
+            <tbody className="divide-y divide-[var(--border-subtle)] text-xs sm:text-[13px]">
+              {filtered.map((coupon) => (
+                <tr key={coupon.id} className="hover:bg-black/[0.03] dark:hover:bg-white/[0.03] transition-colors">
+                  <td className="py-3 px-4 whitespace-nowrap">
+                    <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg font-mono-tech font-bold bg-red-500/10 text-red-400 border border-red-500/20">
+                      <Tag className="w-3 h-3" />
+                      {coupon.code}
+                    </span>
+                  </td>
+                  <td className="py-3 px-4 font-semibold text-[var(--text-primary)]">
+                    {coupon.title}
+                  </td>
+                  <td className="py-3 px-4 font-mono-tech font-bold text-emerald-400 whitespace-nowrap">
+                    {coupon.discountType === 'Percentage'
+                      ? `${coupon.discountValue}% OFF`
+                      : `$${coupon.discountValue} OFF`}
+                  </td>
+                  <td className="py-3 px-4 text-[var(--text-secondary)]">
+                    {coupon.appliesTo}
+                  </td>
+                  <td className="py-3 px-4 font-mono-tech text-[var(--text-muted)] whitespace-nowrap">
+                    {coupon.uses} / {coupon.maxUses}
+                  </td>
+                  <td className="py-3 px-4 font-mono-tech text-[var(--text-muted)] whitespace-nowrap">
+                    {coupon.expires}
+                  </td>
+                  <td className="py-3 px-4 whitespace-nowrap">
+                    <span
+                      className={`px-2 py-0.5 rounded-full text-[11px] font-semibold border ${coupon.status === 'Active'
+                        ? 'bg-emerald-500/15 text-emerald-400 border-emerald-500/25'
+                        : coupon.status === 'Paused'
+                          ? 'bg-amber-500/15 text-amber-400 border-amber-500/25'
+                          : 'bg-slate-500/15 text-[var(--text-muted)] border-slate-500/25'
+                        }`}
+                    >
+                      {coupon.status}
+                    </span>
+                  </td>
+                  <td className="py-3 px-4 text-right whitespace-nowrap">
+                    <div className="inline-flex items-center gap-1.5">
+                      <button
+                        onClick={() => onToggleCouponStatus(coupon.id)}
+                        className="glass-btn glass-btn-secondary px-2.5 py-1 text-[11px]"
+                      >
+                        {coupon.status === 'Active' ? 'Pause' : 'Activate'}
+                      </button>
+                      <button
+                        onClick={() => onDeleteCoupon(coupon.id)}
+                        className="p-1.5 rounded-lg text-[var(--text-muted)] hover:text-red-400 hover:bg-red-500/10 cursor-pointer"
+                        title="Delete coupon"
+                      >
+                        <Trash2 className="w-3.5 h-3.5" />
+                      </button>
+                    </div>
+                  </td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  );
+}
+
+export function PaymentsView({
+  orders,
+  searchQuery,
+  onToggleOrderStatus,
+  onOpenRecordSettlement,
+}) {
+  const [methodFilter, setMethodFilter] = useState('All');
+  const q = (searchQuery || '').trim().toLowerCase();
+
+  const methods = ['All', 'Bank Wire', 'Affirm Financing', 'Card', 'Apple Pay'];
+
+  const filtered = orders.filter((o) => {
+    const matchMethod =
+      methodFilter === 'All' ||
+      (methodFilter === 'Card'
+        ? o.paymentMethod.toLowerCase().includes('card')
+        : o.paymentMethod === methodFilter);
+    const matchQ =
+      !q ||
+      o.id.toLowerCase().includes(q) ||
+      o.customer.toLowerCase().includes(q) ||
+      o.paymentMethod.toLowerCase().includes(q);
+    return matchMethod && matchQ;
+  });
+
+  const paidTotal = orders
+    .filter((o) => o.status === 'Paid')
+    .reduce((sum, o) => sum + Number(o.amount || 0), 0);
+  const pendingTotal = orders
+    .filter((o) => o.status !== 'Paid')
+    .reduce((sum, o) => sum + Number(o.amount || 0), 0);
+  const affirmTotal = orders
+    .filter((o) => o.paymentMethod === 'Affirm Financing')
+    .reduce((sum, o) => sum + Number(o.amount || 0), 0);
+
+  return (
+    <div className="space-y-4">
+      {/* Payment Summary Cards */}
+      <div className="grid grid-cols-1 sm:grid-cols-3 gap-3.5">
+        <div className="glass-card rounded-2xl p-4">
+          <div className="text-[11px] font-bold uppercase tracking-wider text-[var(--text-muted)]">
+            SETTLED (PAID)
+          </div>
+          <div className="text-2xl font-bold font-mono-tech text-emerald-400 mt-1">
+            ${paidTotal.toLocaleString()}
+          </div>
+          <div className="text-xs text-[var(--text-muted)] mt-0.5">
+            Cleared Wire, Card &amp; Apple Pay
+          </div>
+        </div>
+        <div className="glass-card rounded-2xl p-4">
+          <div className="text-[11px] font-bold uppercase tracking-wider text-[var(--text-muted)]">
+            PENDING / IN PRODUCTION
+          </div>
+          <div className="text-2xl font-bold font-mono-tech text-amber-400 mt-1">
+            ${pendingTotal.toLocaleString()}
+          </div>
+          <div className="text-xs text-[var(--text-muted)] mt-0.5">
+            Awaiting wire clearance or build completion
+          </div>
+        </div>
+        <div className="glass-card rounded-2xl p-4">
+          <div className="text-[11px] font-bold uppercase tracking-wider text-[var(--text-muted)]">
+            AFFIRM FINANCING VOLUME
+          </div>
+          <div className="text-2xl font-bold font-mono-tech text-cyan-400 mt-1">
+            ${affirmTotal.toLocaleString()}
+          </div>
+          <div className="text-xs text-[var(--text-muted)] mt-0.5">
+            Monthly studio installment plans
+          </div>
+        </div>
+      </div>
+
+      {/* Filter Bar */}
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        <div className="flex flex-wrap gap-2">
+          {methods.map((m) => (
+            <button
+              key={m}
+              onClick={() => setMethodFilter(m)}
+              className={`px-3.5 py-1.5 rounded-xl text-xs font-semibold cursor-pointer ${methodFilter === m ? 'glass-btn-primary' : 'glass-btn-secondary'
+                }`}
+            >
+              {m}
+            </button>
+          ))}
+        </div>
+
+        <button
+          onClick={onOpenRecordSettlement}
+          className="glass-btn glass-btn-primary px-3.5 py-2 text-xs"
+        >
+          <CreditCard className="w-3.5 h-3.5" />
+          Record Payment
+        </button>
+      </div>
+
+      {/* Ledger Table */}
+      <div className="glass-card rounded-2xl overflow-hidden">
+        <div className="overflow-x-auto">
+          <table className="w-full text-left border-collapse">
+            <thead>
+              <tr className="border-b border-[var(--border-subtle)] text-[11px] font-bold tracking-wider text-[var(--text-muted)] uppercase">
+                <th className="py-3 px-4">TRANSACTION / ORDER #</th>
+                <th className="py-3 px-4">PAYER</th>
+                <th className="py-3 px-4">PAYMENT METHOD</th>
+                <th className="py-3 px-4">AMOUNT</th>
+                <th className="py-3 px-4">STATUS</th>
+                <th className="py-3 px-4">DATE</th>
+                <th className="py-3 px-4 text-right">ACTION</th>
+              </tr>
+            </thead>
+            <tbody className="divide-y divide-[var(--border-subtle)] text-xs sm:text-[13px]">
+              {filtered.map((order) => (
+                <tr key={order.id} className="hover:bg-black/[0.03] dark:hover:bg-white/[0.03] transition-colors">
+                  <td className="py-3 px-4 font-mono-tech font-semibold text-[var(--text-primary)] whitespace-nowrap">
+                    {order.id}
+                  </td>
+                  <td className="py-3 px-4 whitespace-nowrap">
+                    <div className="font-semibold text-[var(--text-primary)]">{order.customer}</div>
+                    <div className="text-[11px] text-[var(--text-muted)]">{order.email}</div>
+                  </td>
+                  <td className="py-3 px-4 text-[var(--text-secondary)] whitespace-nowrap">
+                    {order.paymentMethod}
+                  </td>
+                  <td className="py-3 px-4 font-mono-tech font-bold text-[var(--text-primary)] whitespace-nowrap">
+                    ${Number(order.amount).toLocaleString()}
+                  </td>
+                  <td className="py-3 px-4 whitespace-nowrap">
+                    <span
+                      className={`px-2 py-0.5 rounded-full text-[11px] font-semibold border ${order.status === 'Paid'
+                        ? 'bg-emerald-500/15 text-emerald-400 border-emerald-500/25'
+                        : order.status === 'In Production'
+                          ? 'bg-cyan-500/15 text-cyan-400 border-cyan-500/25'
+                          : 'bg-amber-500/15 text-amber-400 border-amber-500/25'
+                        }`}
+                    >
+                      {order.status}
+                    </span>
+                  </td>
+                  <td className="py-3 px-4 font-mono-tech text-[var(--text-muted)] whitespace-nowrap">
+                    {order.date}
+                  </td>
+                  <td className="py-3 px-4 text-right whitespace-nowrap">
+                    <button
+                      onClick={() => onToggleOrderStatus(order.id)}
+                      className="glass-btn glass-btn-secondary px-2.5 py-1 text-[11px]"
+                    >
+                      {order.status === 'Paid' ? 'Mark Pending' : 'Mark Settled'}
+                    </button>
+                  </td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
         </div>
       </div>
     </div>
