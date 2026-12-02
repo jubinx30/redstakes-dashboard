@@ -355,92 +355,6 @@ export default function RsgClubView() {
       {/* TAB 1: COURSES & PLAY (TABULAR FORMAT) */}
       {activeTab === 'courses' && (
         <div className="space-y-5">
-          {/* Featured Courses Table */}
-          <div className="glass-card rounded-2xl overflow-hidden">
-            <div className="px-5 py-4 border-b border-[var(--border-subtle)] flex flex-wrap items-center justify-between gap-3">
-              <div>
-                <h3 className="text-sm font-bold uppercase tracking-wider text-[var(--text-primary)]">
-                  Featured Courses ({filteredCourses.length})
-                </h3>
-                <p className="text-xs text-[var(--text-muted)] mt-0.5">
-                  4K LiDAR virtual courses available across RSG Club bays
-                </p>
-              </div>
-              <button
-                type="button"
-                onClick={() => openCoursePlayModal('course')}
-                className="glass-btn glass-btn-secondary px-3.5 py-1.5 text-xs"
-              >
-                <Plus className="w-3.5 h-3.5 text-red-500" />
-                Add Course
-              </button>
-            </div>
-
-            <div className="overflow-x-auto">
-              <table className="w-full text-left border-collapse">
-                <thead>
-                  <tr className="border-b border-[var(--border-subtle)] text-xs font-bold tracking-wider text-[var(--text-muted)] uppercase">
-                    <th className="py-3 px-4">COURSE #</th>
-                    <th className="py-3 px-4">COURSE NAME</th>
-                    <th className="py-3 px-4">LOCATION</th>
-                    <th className="py-3 px-4">PAR / YARDAGE</th>
-                    <th className="py-3 px-4">DIFFICULTY</th>
-                    <th className="py-3 px-4">BADGE</th>
-                    <th className="py-3 px-4">ROUNDS</th>
-                    <th className="py-3 px-4 text-right">ACTIONS</th>
-                  </tr>
-                </thead>
-                <tbody className="divide-y divide-[var(--border-subtle)] text-sm">
-                  {filteredCourses.map((course, idx) => (
-                    <tr
-                      key={course.id}
-                      className="hover:bg-black/[0.03] dark:hover:bg-white/[0.03] transition-colors"
-                    >
-                      <td className="py-3.5 px-4 font-mono-tech font-semibold text-[var(--text-secondary)] whitespace-nowrap">
-                        #{String(idx + 1).padStart(3, '0')}
-                      </td>
-                      <td className="py-3.5 px-4 font-semibold text-[var(--text-primary)] whitespace-nowrap">
-                        <span className="inline-flex items-center gap-2">
-                          <MapPin className="w-3.5 h-3.5 text-red-500 shrink-0" />
-                          {course.name}
-                        </span>
-                      </td>
-                      <td className="py-3.5 px-4 text-[var(--text-secondary)] whitespace-nowrap">
-                        {course.location}
-                      </td>
-                      <td className="py-3.5 px-4 font-mono-tech text-[var(--text-primary)] whitespace-nowrap">
-                        Par {course.par} • {course.yardage}
-                      </td>
-                      <td className="py-3.5 px-4 text-[var(--text-secondary)] whitespace-nowrap">
-                        {course.difficulty}
-                      </td>
-                      <td className="py-3.5 px-4 whitespace-nowrap">
-                        <span className="px-2.5 py-0.5 rounded-full text-xs font-semibold bg-amber-500/15 text-amber-600 dark:text-amber-400">
-                          {course.badge}
-                        </span>
-                      </td>
-                      <td className="py-3.5 px-4 font-mono-tech font-semibold text-[var(--text-primary)] whitespace-nowrap">
-                        {course.plays.toLocaleString()}
-                      </td>
-                      <td className="py-3.5 px-4 text-right whitespace-nowrap">
-                        <button
-                          type="button"
-                          onClick={() =>
-                            setCourses((prev) => prev.filter((c) => c.id !== course.id))
-                          }
-                          className="p-1.5 rounded-lg text-[var(--text-muted)] hover:text-red-500 hover:bg-red-500/10 transition-colors cursor-pointer"
-                          title="Remove course"
-                        >
-                          <Trash2 className="w-4 h-4" />
-                        </button>
-                      </td>
-                    </tr>
-                  ))}
-                </tbody>
-              </table>
-            </div>
-          </div>
-
           {/* Live Events & Play Table */}
           <div className="glass-card rounded-2xl overflow-hidden">
             <div className="px-5 py-4 border-b border-[var(--border-subtle)] flex flex-wrap items-center justify-between gap-3">
@@ -516,6 +430,92 @@ export default function RsgClubView() {
                           }
                           className="p-1.5 rounded-lg text-[var(--text-muted)] hover:text-red-500 hover:bg-red-500/10 transition-colors cursor-pointer"
                           title="Remove event"
+                        >
+                          <Trash2 className="w-4 h-4" />
+                        </button>
+                      </td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          </div>
+
+          {/* Featured Courses Table */}
+          <div className="glass-card rounded-2xl overflow-hidden">
+            <div className="px-5 py-4 border-b border-[var(--border-subtle)] flex flex-wrap items-center justify-between gap-3">
+              <div>
+                <h3 className="text-sm font-bold uppercase tracking-wider text-[var(--text-primary)]">
+                  Featured Courses ({filteredCourses.length})
+                </h3>
+                <p className="text-xs text-[var(--text-muted)] mt-0.5">
+                  4K LiDAR virtual courses available across RSG Club bays
+                </p>
+              </div>
+              <button
+                type="button"
+                onClick={() => openCoursePlayModal('course')}
+                className="glass-btn glass-btn-secondary px-3.5 py-1.5 text-xs"
+              >
+                <Plus className="w-3.5 h-3.5 text-red-500" />
+                Add Course
+              </button>
+            </div>
+
+            <div className="overflow-x-auto">
+              <table className="w-full text-left border-collapse">
+                <thead>
+                  <tr className="border-b border-[var(--border-subtle)] text-xs font-bold tracking-wider text-[var(--text-muted)] uppercase">
+                    <th className="py-3 px-4">COURSE #</th>
+                    <th className="py-3 px-4">COURSE NAME</th>
+                    <th className="py-3 px-4">LOCATION</th>
+                    <th className="py-3 px-4">PAR / YARDAGE</th>
+                    <th className="py-3 px-4">DIFFICULTY</th>
+                    <th className="py-3 px-4">BADGE</th>
+                    <th className="py-3 px-4">ROUNDS</th>
+                    <th className="py-3 px-4 text-right">ACTIONS</th>
+                  </tr>
+                </thead>
+                <tbody className="divide-y divide-[var(--border-subtle)] text-sm">
+                  {filteredCourses.map((course, idx) => (
+                    <tr
+                      key={course.id}
+                      className="hover:bg-black/[0.03] dark:hover:bg-white/[0.03] transition-colors"
+                    >
+                      <td className="py-3.5 px-4 font-mono-tech font-semibold text-[var(--text-secondary)] whitespace-nowrap">
+                        #{String(idx + 1).padStart(3, '0')}
+                      </td>
+                      <td className="py-3.5 px-4 font-semibold text-[var(--text-primary)] whitespace-nowrap">
+                        <span className="inline-flex items-center gap-2">
+                          <MapPin className="w-3.5 h-3.5 text-red-500 shrink-0" />
+                          {course.name}
+                        </span>
+                      </td>
+                      <td className="py-3.5 px-4 text-[var(--text-secondary)] whitespace-nowrap">
+                        {course.location}
+                      </td>
+                      <td className="py-3.5 px-4 font-mono-tech text-[var(--text-primary)] whitespace-nowrap">
+                        Par {course.par} • {course.yardage}
+                      </td>
+                      <td className="py-3.5 px-4 text-[var(--text-secondary)] whitespace-nowrap">
+                        {course.difficulty}
+                      </td>
+                      <td className="py-3.5 px-4 whitespace-nowrap">
+                        <span className="px-2.5 py-0.5 rounded-full text-xs font-semibold bg-amber-500/15 text-amber-600 dark:text-amber-400">
+                          {course.badge}
+                        </span>
+                      </td>
+                      <td className="py-3.5 px-4 font-mono-tech font-semibold text-[var(--text-primary)] whitespace-nowrap">
+                        {course.plays.toLocaleString()}
+                      </td>
+                      <td className="py-3.5 px-4 text-right whitespace-nowrap">
+                        <button
+                          type="button"
+                          onClick={() =>
+                            setCourses((prev) => prev.filter((c) => c.id !== course.id))
+                          }
+                          className="p-1.5 rounded-lg text-[var(--text-muted)] hover:text-red-500 hover:bg-red-500/10 transition-colors cursor-pointer"
+                          title="Remove course"
                         >
                           <Trash2 className="w-4 h-4" />
                         </button>

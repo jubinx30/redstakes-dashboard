@@ -1,5 +1,6 @@
 // Red Stakes Golf (RSG) — Admin Dashboard Domain Data
 // Extracted and synthesized from the Red Stakes Golf application
+import adminAvatar from '../assets/107_0d75ef1b-e4bc-4e85-b028-76633aa98d8c.webp';
 
 export const ADMIN_USER = {
   name: 'Alex Reed',
@@ -7,7 +8,7 @@ export const ADMIN_USER = {
   shortRole: 'Super Admin',
   email: 'alex.reed@redstakesgolf.com',
   studio: '8336 Hilton Rd, Brighton, MI • Bay 04',
-  avatar: '/images/admin-avatar.jpg',
+  avatar: adminAvatar,
   initials: 'AR',
 };
 

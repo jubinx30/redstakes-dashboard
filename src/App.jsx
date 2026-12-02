@@ -7,6 +7,7 @@ import SignInView from './components/auth/SignInView';
 import OverviewView from './components/views/OverviewView';
 import UsersView from './components/views/UsersView';
 import RsgClubView from './components/views/RsgClubView';
+import AdminProfileView from './components/views/AdminProfileView';
 import {
   ProShopView,
   CouponsView,
@@ -58,6 +59,10 @@ const ROUTE_META = {
     title: 'RSG Club',
     subtitle: 'Virtual courses, online competition, and club membership',
   },
+  '/admin-profile': {
+    title: 'Admin Profile',
+    subtitle: 'Official administrative credentials & studio facility access',
+  },
 };
 
 export default function App() {
@@ -75,6 +80,7 @@ export default function App() {
   const [orders, setOrders] = useState(INITIAL_ORDERS);
   const [inquiries, setInquiries] = useState(INITIAL_INQUIRIES);
   const [users, setUsers] = useState(PLAYERS_DIRECTORY);
+  const [adminUser, setAdminUser] = useState(ADMIN_USER);
   const [activeRole, setActiveRole] = useState('Admin');
 
   // Modals
@@ -313,7 +319,7 @@ export default function App() {
     >
       <Sidebar
         unreadInquiries={unreadCount}
-        adminUser={ADMIN_USER}
+        adminUser={adminUser}
         onSignOut={() => setIsSignedIn(false)}
         sidebarVisible={sidebarVisible}
         mobileOpen={mobileMenuOpen}
@@ -342,7 +348,8 @@ export default function App() {
           }}
           searchQuery={searchQuery}
           onSearchChange={setSearchQuery}
-          adminUser={ADMIN_USER}
+          adminUser={adminUser}
+          onOpenAdminProfile={() => navigate('/admin-profile')}
           onSignOut={() => setIsSignedIn(false)}
         />
 
@@ -421,6 +428,15 @@ export default function App() {
             <Route
               path="/rsg-club"
               element={<RsgClubView />}
+            />
+            <Route
+              path="/admin-profile"
+              element={
+                <AdminProfileView
+                  adminUser={adminUser}
+                  onUpdateAdminUser={setAdminUser}
+                />
+              }
             />
             <Route
               path="/users"
