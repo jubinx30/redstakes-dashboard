@@ -86,9 +86,6 @@ export default function Sidebar({
                 />
               </div>
 
-              <div className="mt-2.5 inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-[var(--bg-elevated)] border border-[var(--border-subtle)] text-[10px] font-semibold tracking-[0.12em] text-[var(--text-secondary)] uppercase">
-                ADMIN CONSOLE
-              </div>
             </div>
 
             <button
@@ -164,7 +161,7 @@ export default function Sidebar({
               <img
                 src={adminUser.avatar}
                 alt={adminUser.name}
-                className="w-8 h-8 rounded-full object-cover border border-red-500/40 shrink-0"
+                className="w-8 h-8 rounded-full object-cover object-top border border-red-500/40 shrink-0"
               />
               <div className="min-w-0">
                 <div className="text-xs font-semibold text-[var(--text-primary)] truncate">

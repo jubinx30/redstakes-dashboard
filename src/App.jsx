@@ -343,6 +343,7 @@ export default function App() {
           searchQuery={searchQuery}
           onSearchChange={setSearchQuery}
           adminUser={ADMIN_USER}
+          onSignOut={() => setIsSignedIn(false)}
         />
 
         <main className="flex-1 py-4 sm:py-5 px-[20px] w-full">

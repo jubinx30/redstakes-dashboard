@@ -7,7 +7,7 @@ export const ADMIN_USER = {
   shortRole: 'Super Admin',
   email: 'alex.reed@redstakesgolf.com',
   studio: '8336 Hilton Rd, Brighton, MI • Bay 04',
-  avatar: '/images/lifestyle_1.png',
+  avatar: '/images/admin-avatar.jpg',
   initials: 'AR',
 };
 
