@@ -1,3 +1,4 @@
+import { useEffect, useState } from 'react';
 import {
   LayoutDashboard,
   ShoppingBag,
@@ -7,10 +8,12 @@ import {
   MessageSquare,
   Users,
   Activity,
+  ChevronRight,
+  ChevronDown,
   LogOut,
   X,
 } from 'lucide-react';
-import { NavLink } from 'react-router-dom';
+import { NavLink, useLocation } from 'react-router-dom';
 
 export default function Sidebar({
   unreadInquiries,
@@ -20,6 +23,21 @@ export default function Sidebar({
   mobileOpen,
   onCloseMobile,
 }) {
+  const location = useLocation();
+  const [expandedMenus, setExpandedMenus] = useState(() => ({
+    'RSG Club': location.pathname.startsWith('/rsg-club'),
+  }));
+
+  useEffect(() => {
+    if (location.pathname.startsWith('/rsg-club')) {
+      setExpandedMenus((prev) => (prev['RSG Club'] ? prev : { ...prev, 'RSG Club': true }));
+    }
+  }, [location.pathname]);
+
+  const toggleMenu = (label) => {
+    setExpandedMenus((prev) => ({ ...prev, [label]: !prev[label] }));
+  };
+
   const navGroups = [
     {
       label: 'OVERVIEW',
@@ -47,7 +65,27 @@ export default function Sidebar({
     },
     {
       label: 'CLUB & TELEMETRY',
-      items: [{ to: '/rsg-club', label: 'RSG Club', icon: Activity }],
+      items: [
+        {
+          label: 'RSG Club',
+          icon: Activity,
+          basePath: '/rsg-club',
+          children: [
+            {
+              to: '/rsg-club/live-events',
+              label: 'Live Events & Play',
+              activeMatch: (path) =>
+                path === '/rsg-club/live-events' || path.startsWith('/rsg-club/events/'),
+            },
+            {
+              to: '/rsg-club/featured-courses',
+              label: 'Featured Courses',
+              activeMatch: (path) =>
+                path === '/rsg-club/featured-courses' || path.startsWith('/rsg-club/courses/'),
+            },
+          ],
+        },
+      ],
     },
     {
       label: 'ADMINISTRATION',
@@ -108,6 +146,68 @@ export default function Sidebar({
               <div className="space-y-1">
                 {group.items.map((item) => {
                   const Icon = item.icon;
+                  if (item.children) {
+                    const isOpen = !!expandedMenus[item.label];
+                    const hasActiveChild = item.children.some((child) =>
+                      child.activeMatch
+                        ? child.activeMatch(location.pathname)
+                        : location.pathname === child.to
+                    );
+                    return (
+                      <div key={item.label}>
+                        <button
+                          type="button"
+                          onClick={() => toggleMenu(item.label)}
+                          aria-expanded={isOpen}
+                          className={`w-full flex items-center justify-between px-3 py-2 rounded-xl text-[13px] font-medium transition-all cursor-pointer border border-transparent ${
+                            hasActiveChild
+                              ? 'text-[var(--text-primary)] bg-[var(--bg-elevated)]'
+                              : 'text-[var(--text-secondary)] hover:text-[var(--text-primary)] hover:bg-[var(--bg-elevated)]'
+                          }`}
+                        >
+                          <span className="flex items-center gap-2.5 min-w-0">
+                            <Icon
+                              className={`w-4 h-4 shrink-0 ${
+                                hasActiveChild ? 'text-[#c50212]' : 'text-[var(--text-muted)]'
+                              }`}
+                            />
+                            <span className="truncate">{item.label}</span>
+                          </span>
+                          {isOpen ? (
+                            <ChevronDown className="w-4 h-4 shrink-0 text-[var(--text-muted)]" />
+                          ) : (
+                            <ChevronRight className="w-4 h-4 shrink-0 text-[var(--text-muted)]" />
+                          )}
+                        </button>
+
+                        {isOpen && (
+                          <div className="mt-1 ml-5 pl-2.5 border-l border-[var(--border-subtle)] space-y-1">
+                            {item.children.map((child) => {
+                              const childActive = child.activeMatch
+                                ? child.activeMatch(location.pathname)
+                                : location.pathname === child.to;
+                              return (
+                                <NavLink
+                                  key={child.to}
+                                  to={child.to}
+                                  onClick={() => onCloseMobile?.()}
+                                  className={() =>
+                                    `w-full flex items-center px-3 py-1.5 rounded-lg text-[13px] font-medium transition-all ${
+                                      childActive
+                                        ? 'bg-[#c50212] text-white shadow-sm border border-[#c50212]'
+                                        : 'text-[var(--text-secondary)] hover:text-[var(--text-primary)] hover:bg-[var(--bg-elevated)] border border-transparent'
+                                    }`
+                                  }
+                                >
+                                  <span className="truncate">{child.label}</span>
+                                </NavLink>
+                              );
+                            })}
+                          </div>
+                        )}
+                      </div>
+                    );
+                  }
                   return (
                     <NavLink
                       key={item.to}

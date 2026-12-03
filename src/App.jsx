@@ -63,6 +63,14 @@ const ROUTE_META = {
     title: 'RSG Club',
     subtitle: 'Virtual courses, online competition, and club membership',
   },
+  '/rsg-club/live-events': {
+    title: 'Live Events & Play',
+    subtitle: 'Active Closest-to-the-Pin, Stroke Play, and tournament leaderboards',
+  },
+  '/rsg-club/featured-courses': {
+    title: 'Featured Courses',
+    subtitle: '4K LiDAR virtual courses available across RSG Club bays',
+  },
   '/admin-profile': {
     title: 'Admin Profile',
     subtitle: 'Official administrative credentials & studio facility access',
@@ -473,8 +481,25 @@ export default function App() {
             />
             <Route
               path="/rsg-club"
+              element={<Navigate to="/rsg-club/live-events" replace />}
+            />
+            <Route
+              path="/rsg-club/live-events"
               element={
                 <RsgClubView
+                  section="live-events"
+                  events={events}
+                  setEvents={setEvents}
+                  courses={courses}
+                  setCourses={setCourses}
+                />
+              }
+            />
+            <Route
+              path="/rsg-club/featured-courses"
+              element={
+                <RsgClubView
+                  section="featured-courses"
                   events={events}
                   setEvents={setEvents}
                   courses={courses}

@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { useNavigate } from 'react-router-dom';
 import {
@@ -42,6 +42,7 @@ const INITIAL_MEMBERSHIPS = [
 ];
 
 export default function RsgClubView({
+  section = 'live-events',
   events: propEvents,
   setEvents: propSetEvents,
   courses: propCourses,
@@ -50,6 +51,12 @@ export default function RsgClubView({
   const navigate = useNavigate();
   const [activeTab, setActiveTab] = useState('courses');
   const [searchQuery, setSearchQuery] = useState('');
+  const isLiveEventsSection = section === 'live-events';
+
+  useEffect(() => {
+    setActiveTab('courses');
+    setSearchQuery('');
+  }, [section]);
 
   // Courses & Play state
   const [localCourses, setLocalCourses] = useState(CLUB_COURSES);
@@ -200,10 +207,12 @@ export default function RsgClubView({
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
           <h2 className="text-xl sm:text-2xl font-bold text-[var(--text-primary)]">
-            RSG Club
+            {isLiveEventsSection ? 'Live Events & Play' : 'Featured Courses'}
           </h2>
           <p className="text-sm text-[var(--text-muted)] mt-0.5">
-            Virtual courses, online competition, and club membership
+            {isLiveEventsSection
+              ? 'Active Closest-to-the-Pin, Stroke Play, and tournament leaderboards'
+              : '4K LiDAR virtual courses available across RSG Club bays'}
           </p>
         </div>
 
@@ -211,7 +220,10 @@ export default function RsgClubView({
           {/* 2-Tab Segmented Control */}
           <div className="inline-flex items-center p-1 rounded-xl glass-elevated">
             {[
-              { id: 'courses', label: 'Courses & Play' },
+              {
+                id: 'courses',
+                label: isLiveEventsSection ? 'Live Events & Play' : 'Featured Courses',
+              },
               { id: 'membership', label: 'Membership' },
             ].map((tab) => {
               const isActive = activeTab === tab.id;
@@ -235,11 +247,11 @@ export default function RsgClubView({
           {activeTab === 'courses' ? (
             <button
               type="button"
-              onClick={() => openCoursePlayModal('course')}
+              onClick={() => openCoursePlayModal(isLiveEventsSection ? 'event' : 'course')}
               className="glass-btn glass-btn-primary px-4 py-2 text-sm"
             >
               <Plus className="w-4 h-4" />
-              Add Courses &amp; Play
+              {isLiveEventsSection ? 'Add Event' : 'Add Course'}
             </button>
           ) : (
             <button
@@ -264,7 +276,9 @@ export default function RsgClubView({
             onChange={(e) => setSearchQuery(e.target.value)}
             placeholder={
               activeTab === 'courses'
-                ? 'Search featured courses, locations, or live events...'
+                ? isLiveEventsSection
+                  ? 'Search live events, courses, or formats...'
+                  : 'Search featured courses, locations, or difficulty...'
                 : 'Search membership tiers, billing types, or perks...'
             }
             className="w-full pl-9 pr-3.5 py-2 rounded-xl glass-elevated text-sm text-[var(--text-primary)] placeholder:text-[var(--text-muted)] focus:outline-none"
@@ -272,10 +286,11 @@ export default function RsgClubView({
         </div>
       </div>
 
-      {/* TAB 1: COURSES & PLAY (TABULAR FORMAT) */}
+      {/* TAB 1: LIVE EVENTS OR FEATURED COURSES */}
       {activeTab === 'courses' && (
         <div className="space-y-5">
           {/* Live Events & Play Table */}
+          {isLiveEventsSection && (
           <div className="glass-card rounded-2xl overflow-hidden">
             <div className="px-5 py-4 border-b border-[var(--border-subtle)] flex flex-wrap items-center justify-between gap-3">
               <div>
@@ -370,8 +385,10 @@ export default function RsgClubView({
               </table>
             </div>
           </div>
+          )}
 
           {/* Featured Courses Table */}
+          {!isLiveEventsSection && (
           <div className="glass-card rounded-2xl overflow-hidden">
             <div className="px-5 py-4 border-b border-[var(--border-subtle)] flex flex-wrap items-center justify-between gap-3">
               <div>
@@ -466,6 +483,7 @@ export default function RsgClubView({
               </table>
             </div>
           </div>
+          )}
         </div>
       )}
 

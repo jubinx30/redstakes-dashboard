@@ -67,11 +67,11 @@ export default function LiveEventDetailView({ events, onUpdateEvent }) {
         </div>
         <button
           type="button"
-          onClick={() => navigate('/rsg-club')}
+          onClick={() => navigate('/rsg-club/live-events')}
           className="glass-btn glass-btn-primary px-4 py-2 text-sm inline-flex items-center gap-2"
         >
           <ArrowLeft className="w-4 h-4" />
-          Back to RSG Club
+          Back to Live Events
         </button>
       </div>
     );
@@ -218,11 +218,11 @@ export default function LiveEventDetailView({ events, onUpdateEvent }) {
       <div className="flex flex-wrap items-center justify-between gap-3">
         <button
           type="button"
-          onClick={() => navigate('/rsg-club')}
+          onClick={() => navigate('/rsg-club/live-events')}
           className="glass-btn glass-btn-secondary px-3.5 py-2 text-xs sm:text-sm"
         >
           <ArrowLeft className="w-4 h-4" />
-          Back to RSG Club
+          Back to Live Events
         </button>
 
         <div className="flex flex-wrap items-center gap-2.5">
