@@ -270,7 +270,7 @@ export function ProShopView({
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div className="flex items-center gap-3">
           <div>
-           
+
           </div>
         </div>
       </div>
@@ -282,11 +282,10 @@ export function ProShopView({
             type="button"
             onClick={toggleSelectAll}
             disabled={filtered.length === 0}
-            className={`inline-flex items-center gap-2 px-2.5 py-2 rounded-xl text-sm font-medium transition-colors whitespace-nowrap cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed ${
-              allFilteredSelected
-                ? 'text-[var(--text-primary)] bg-black/5 dark:bg-white/10'
-                : 'text-[var(--text-muted)] hover:text-[var(--text-primary)] hover:bg-black/5 dark:hover:bg-white/5'
-            }`}
+            className={`inline-flex items-center gap-2 px-2.5 py-2 rounded-xl text-sm font-medium transition-colors whitespace-nowrap cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed ${allFilteredSelected
+              ? 'text-[var(--text-primary)] bg-black/5 dark:bg-white/10'
+              : 'text-[var(--text-muted)] hover:text-[var(--text-primary)] hover:bg-black/5 dark:hover:bg-white/5'
+              }`}
           >
             <input
               type="checkbox"
@@ -337,11 +336,10 @@ export function ProShopView({
             <button
               type="button"
               onClick={() => setViewMode('list')}
-              className={`p-1.5 rounded-lg transition-colors cursor-pointer ${
-                viewMode === 'list'
-                  ? 'bg-[var(--bg-card-solid)] text-[var(--text-primary)] shadow-sm'
-                  : 'text-[var(--text-muted)] hover:text-[var(--text-primary)]'
-              }`}
+              className={`p-1.5 rounded-lg transition-colors cursor-pointer ${viewMode === 'list'
+                ? 'bg-[var(--bg-card-solid)] text-[var(--text-primary)] shadow-sm'
+                : 'text-[var(--text-muted)] hover:text-[var(--text-primary)]'
+                }`}
               title="List view"
               aria-label="List view"
             >
@@ -350,11 +348,10 @@ export function ProShopView({
             <button
               type="button"
               onClick={() => setViewMode('grid')}
-              className={`p-1.5 rounded-lg transition-colors cursor-pointer ${
-                viewMode === 'grid'
-                  ? 'bg-[var(--bg-card-solid)] text-[var(--text-primary)] shadow-sm'
-                  : 'text-[var(--text-muted)] hover:text-[var(--text-primary)]'
-              }`}
+              className={`p-1.5 rounded-lg transition-colors cursor-pointer ${viewMode === 'grid'
+                ? 'bg-[var(--bg-card-solid)] text-[var(--text-primary)] shadow-sm'
+                : 'text-[var(--text-muted)] hover:text-[var(--text-primary)]'
+                }`}
               title="Grid view"
               aria-label="Grid view"
             >
@@ -383,7 +380,7 @@ export function ProShopView({
       </div>
 
       {/* Select All Bar (matching reference card layout) */}
-    
+
 
       {filtered.length === 0 ? (
         <div className="glass-card rounded-2xl p-12 text-center">
@@ -403,9 +400,8 @@ export function ProShopView({
               <div
                 key={product.id}
                 onClick={() => openDrawer(product)}
-                className={`glass-card rounded-2xl p-3.5 flex flex-col justify-between cursor-pointer hover:border-[var(--border-strong)] transition-all relative ${
-                  isSelected ? 'ring-2 ring-red-500/60 border-red-500/40' : ''
-                }`}
+                className={`glass-card rounded-2xl p-3.5 flex flex-col justify-between cursor-pointer hover:border-[var(--border-strong)] transition-all relative ${isSelected ? 'ring-2 ring-red-500/60 border-red-500/40' : ''
+                  }`}
               >
                 {/* Top Controls: Checkbox + Status + 3-Dot Menu */}
                 <div>
@@ -421,11 +417,10 @@ export function ProShopView({
 
                     <div className="flex items-center gap-1.5">
                       <span
-                        className={`inline-flex items-center px-2 py-0.5 rounded-md text-[10px] font-bold tracking-wider uppercase border ${
-                          isLowStock
-                            ? 'bg-amber-500/15 text-amber-600 dark:text-amber-400 border-amber-500/25'
-                            : 'bg-emerald-500/15 text-emerald-600 dark:text-emerald-400 border-emerald-500/25'
-                        }`}
+                        className={`inline-flex items-center px-2 py-0.5 rounded-md text-[10px] font-bold tracking-wider uppercase border ${isLowStock
+                          ? 'bg-amber-500/15 text-amber-600 dark:text-amber-400 border-amber-500/25'
+                          : 'bg-emerald-500/15 text-emerald-600 dark:text-emerald-400 border-emerald-500/25'
+                          }`}
                       >
                         {isLowStock ? 'LOW STOCK' : 'ACTIVE'}
                       </span>
@@ -489,11 +484,10 @@ export function ProShopView({
                   </div>
 
                   <div
-                    className={`text-xs font-semibold whitespace-nowrap ${
-                      isLowStock
-                        ? 'text-amber-600 dark:text-amber-400'
-                        : 'text-[var(--text-secondary)]'
-                    }`}
+                    className={`text-xs font-semibold whitespace-nowrap ${isLowStock
+                      ? 'text-amber-600 dark:text-amber-400'
+                      : 'text-[var(--text-secondary)]'
+                      }`}
                   >
                     {product.stock >= 500 ? 'Unlimited' : `${product.stock} in stock`}
                   </div>
@@ -1024,13 +1018,7 @@ export function SideDrawer({ badge, subtitleBadge, title, subtitle, onClose, chi
         onClick={(e) => e.stopPropagation()}
         className="w-full max-w-[662px] h-full bg-[var(--bg-card-solid)] border-l border-[var(--border-subtle)] shadow-2xl flex flex-col justify-between overflow-hidden"
       >
-        <div
-          className="px-6 py-5 text-white flex items-start justify-between gap-4 shrink-0"
-          style={{
-            background:
-              'radial-gradient(circle at 15% 20%, rgba(220, 38, 38, 0.35) 0%, transparent 55%), linear-gradient(135deg, #121722 0%, #1f2634 100%)',
-          }}
-        >
+        <div className="px-6 py-5 bg-[var(--bg-card-solid)] border-b border-[var(--border-subtle)] flex items-start justify-between gap-4 shrink-0">
           <div className="min-w-0">
             <div className="flex flex-wrap items-center gap-2 text-xs font-semibold">
               {badge && (
@@ -1038,16 +1026,16 @@ export function SideDrawer({ badge, subtitleBadge, title, subtitle, onClose, chi
                   {badge}
                 </span>
               )}
-              {subtitleBadge && <span className="text-slate-300">{subtitleBadge}</span>}
+              {subtitleBadge && <span className="text-[var(--text-muted)]">{subtitleBadge}</span>}
             </div>
-            <h3 className="text-lg font-bold text-white mt-2 leading-snug">{title}</h3>
-            {subtitle && <p className="text-xs text-slate-300 mt-0.5 truncate">{subtitle}</p>}
+            <h3 className="text-lg font-bold text-[var(--text-primary)] mt-2 leading-snug">{title}</h3>
+            {subtitle && <p className="text-xs text-[var(--text-muted)] mt-0.5 truncate">{subtitle}</p>}
           </div>
 
           <button
             type="button"
             onClick={onClose}
-            className="p-1.5 rounded-lg bg-white/10 hover:bg-white/20 text-white transition-colors cursor-pointer shrink-0"
+            className="p-1.5 rounded-lg bg-[var(--bg-elevated)] hover:bg-[var(--bg-elevated-hover)] text-[var(--text-secondary)] hover:text-[var(--text-primary)] transition-colors cursor-pointer shrink-0"
             aria-label="Close drawer"
           >
             <X className="w-4 h-4" />
