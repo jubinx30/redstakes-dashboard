@@ -121,7 +121,7 @@ export default function SignInView({ onSignIn }) {
       {/* Right Branded Video Panel */}
       <div className="relative hidden lg:flex flex-col justify-end p-10 xl:p-14 overflow-hidden text-white bg-[#0b101b]">
         <video
-          src="/video/cbc641fe10864817863aa0fe55f78c02.HD-1080p-7.2Mbps-103041805.mp4"
+          src="/video/signin-bg.mp4"
           autoPlay
           loop
           muted
