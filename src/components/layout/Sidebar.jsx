@@ -117,7 +117,7 @@ export default function Sidebar({
                       className={({ isActive }) =>
                         `w-full flex items-center justify-between px-3 py-2 rounded-xl text-[13px] font-medium transition-all ${
                           isActive
-                            ? 'bg-red-600 text-white shadow-sm border border-red-600'
+                            ? 'bg-[#c50212] text-white shadow-sm border border-[#c50212]'
                             : 'text-[var(--text-secondary)] hover:text-[var(--text-primary)] hover:bg-[var(--bg-elevated)] border border-transparent'
                         }`
                       }
@@ -137,7 +137,7 @@ export default function Sidebar({
                             <span
                               className={`ml-2 min-w-[20px] h-5 px-1.5 rounded-full text-[11px] font-bold flex items-center justify-center shrink-0 ${
                                 isActive
-                                  ? 'bg-white text-red-600'
+                                  ? 'bg-white text-[#c50212]'
                                   : 'bg-red-500 text-white'
                               }`}
                             >
