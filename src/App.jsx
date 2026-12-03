@@ -74,7 +74,7 @@ export default function App() {
   const navigate = useNavigate();
 
   const [theme, setTheme] = useState('light');
-  const [isSignedIn, setIsSignedIn] = useState(true);
+  const [isSignedIn, setIsSignedIn] = useState(false);
   const [sidebarVisible, setSidebarVisible] = useState(true);
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [searchQuery, setSearchQuery] = useState('');
@@ -130,16 +130,25 @@ export default function App() {
     root.classList.toggle('light', theme === 'light');
   }, [theme]);
 
+  const handleSignIn = (signedInEmail) => {
+    if (signedInEmail) {
+      setAdminUser((prev) => ({ ...prev, email: signedInEmail }));
+    }
+    setIsSignedIn(true);
+    navigate('/', { replace: true });
+  };
+
+  const handleSignOut = () => {
+    setIsSignedIn(false);
+    navigate('/login', { replace: true });
+  };
+
   if (!isSignedIn) {
     return (
-      <SignInView
-        onSignIn={(signedInEmail) => {
-          if (signedInEmail) {
-            setAdminUser((prev) => ({ ...prev, email: signedInEmail }));
-          }
-          setIsSignedIn(true);
-        }}
-      />
+      <Routes>
+        <Route path="/login" element={<SignInView onSignIn={handleSignIn} />} />
+        <Route path="*" element={<Navigate to="/login" replace />} />
+      </Routes>
     );
   }
 
@@ -357,7 +366,7 @@ export default function App() {
       <Sidebar
         unreadInquiries={unreadCount}
         adminUser={adminUser}
-        onSignOut={() => setIsSignedIn(false)}
+        onSignOut={handleSignOut}
         sidebarVisible={sidebarVisible}
         mobileOpen={mobileMenuOpen}
         onCloseMobile={() => setMobileMenuOpen(false)}
@@ -387,7 +396,7 @@ export default function App() {
           onSearchChange={setSearchQuery}
           adminUser={adminUser}
           onOpenAdminProfile={() => navigate('/admin-profile')}
-          onSignOut={() => setIsSignedIn(false)}
+          onSignOut={handleSignOut}
         />
 
         <main className="flex-1 py-4 sm:py-5 px-[20px] w-full">
@@ -516,6 +525,7 @@ export default function App() {
                 />
               }
             />
+            <Route path="/login" element={<Navigate to="/" replace />} />
             <Route path="*" element={<Navigate to="/" replace />} />
           </Routes>
         </main>
