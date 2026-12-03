@@ -9,13 +9,18 @@ import {
 } from 'lucide-react';
 
 export default function SignInView({ onSignIn }) {
-  const [email, setEmail] = useState('alex.reed@redstakesgolf.com');
-  const [password, setPassword] = useState('••••••••••••');
+  const [email, setEmail] = useState('');
+  const [password, setPassword] = useState('');
   const [showPassword, setShowPassword] = useState(false);
+
+  const handleAutoFill = () => {
+    setEmail('admin@rsg.com');
+    setPassword('Admin@123');
+  };
 
   const handleSubmit = (e) => {
     e.preventDefault();
-    onSignIn();
+    onSignIn(email.trim());
   };
 
   return (
@@ -52,7 +57,7 @@ export default function SignInView({ onSignIn }) {
                   type="email"
                   value={email}
                   onChange={(e) => setEmail(e.target.value)}
-                  placeholder="you@redstakesgolf.com"
+                  placeholder="admin@rsg.com"
                   className="w-full pl-10 pr-3.5 py-2.5 rounded-xl glass-elevated text-sm text-[var(--text-primary)] placeholder:text-[var(--text-muted)] focus:outline-none focus:border-red-500/60"
                   required
                 />
@@ -78,6 +83,7 @@ export default function SignInView({ onSignIn }) {
                   type={showPassword ? 'text' : 'password'}
                   value={password}
                   onChange={(e) => setPassword(e.target.value)}
+                  placeholder="Enter your password"
                   className="w-full pl-10 pr-10 py-2.5 rounded-xl glass-elevated text-sm text-[var(--text-primary)] placeholder:text-[var(--text-muted)] focus:outline-none focus:border-red-500/60"
                   required
                 />
@@ -104,6 +110,19 @@ export default function SignInView({ onSignIn }) {
               <ArrowRight className="w-4 h-4" />
             </button>
           </form>
+
+          <div className="mt-6 pt-5 border-t border-[var(--border-subtle)] flex flex-col items-center gap-2.5">
+            <span className="text-[11px] font-medium text-[var(--text-muted)]">
+              Administrators Only
+            </span>
+            <button
+              type="button"
+              onClick={handleAutoFill}
+              className="glass-btn glass-btn-secondary !rounded-full px-4 py-1.5 text-xs font-medium"
+            >
+              Auto-Fill Credentials
+            </button>
+          </div>
 
           <div className="mt-6 text-center space-y-2">
             <p className="text-[11px] leading-relaxed text-[var(--text-muted)]">

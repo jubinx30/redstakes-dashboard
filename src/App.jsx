@@ -7,6 +7,8 @@ import SignInView from './components/auth/SignInView';
 import OverviewView from './components/views/OverviewView';
 import UsersView from './components/views/UsersView';
 import RsgClubView from './components/views/RsgClubView';
+import LiveEventDetailView from './components/views/LiveEventDetailView';
+import CourseDetailView from './components/views/CourseDetailView';
 import AdminProfileView from './components/views/AdminProfileView';
 import {
   ProShopView,
@@ -24,6 +26,8 @@ import {
   INITIAL_INQUIRIES,
   PLAYERS_DIRECTORY,
   ROLE_PERMISSIONS,
+  CLUB_EVENTS,
+  CLUB_COURSES,
 } from './data/dashboardData';
 
 const ROUTE_META = {
@@ -80,6 +84,8 @@ export default function App() {
   const [orders, setOrders] = useState(INITIAL_ORDERS);
   const [inquiries, setInquiries] = useState(INITIAL_INQUIRIES);
   const [users, setUsers] = useState(PLAYERS_DIRECTORY);
+  const [events, setEvents] = useState(CLUB_EVENTS);
+  const [courses, setCourses] = useState(CLUB_COURSES);
   const [adminUser, setAdminUser] = useState(ADMIN_USER);
   const [activeRole, setActiveRole] = useState('Admin');
 
@@ -125,11 +131,42 @@ export default function App() {
   }, [theme]);
 
   if (!isSignedIn) {
-    return <SignInView onSignIn={() => setIsSignedIn(true)} />;
+    return (
+      <SignInView
+        onSignIn={(signedInEmail) => {
+          if (signedInEmail) {
+            setAdminUser((prev) => ({ ...prev, email: signedInEmail }));
+          }
+          setIsSignedIn(true);
+        }}
+      />
+    );
   }
 
   const unreadCount = inquiries.filter((i) => i.status === 'Unread').length;
-  const meta = ROUTE_META[location.pathname] || ROUTE_META['/'];
+  const meta = location.pathname.startsWith('/rsg-club/events/')
+    ? {
+        title: 'Live Event & Leaderboard',
+        subtitle: 'Real-time standings, course conditions, prize pool & bay telemetry',
+      }
+    : location.pathname.startsWith('/rsg-club/courses/')
+    ? {
+        title: 'Featured Course Details',
+        subtitle: 'Course leaderboard, tee boxes, signature holes & bay specifications',
+      }
+    : ROUTE_META[location.pathname] || ROUTE_META['/'];
+
+  const handleUpdateEvent = (updatedEvent) => {
+    setEvents((prev) =>
+      prev.map((ev) => (ev.id === updatedEvent.id ? updatedEvent : ev))
+    );
+  };
+
+  const handleUpdateCourse = (updatedCourse) => {
+    setCourses((prev) =>
+      prev.map((c) => (c.id === updatedCourse.id ? updatedCourse : c))
+    );
+  };
 
   const handleUpdateProduct = (updatedProduct) => {
     setProducts((prev) =>
@@ -427,7 +464,33 @@ export default function App() {
             />
             <Route
               path="/rsg-club"
-              element={<RsgClubView />}
+              element={
+                <RsgClubView
+                  events={events}
+                  setEvents={setEvents}
+                  courses={courses}
+                  setCourses={setCourses}
+                />
+              }
+            />
+            <Route
+              path="/rsg-club/events/:eventId"
+              element={
+                <LiveEventDetailView
+                  events={events}
+                  onUpdateEvent={handleUpdateEvent}
+                />
+              }
+            />
+            <Route
+              path="/rsg-club/courses/:courseId"
+              element={
+                <CourseDetailView
+                  courses={courses}
+                  events={events}
+                  onUpdateCourse={handleUpdateCourse}
+                />
+              }
             />
             <Route
               path="/admin-profile"

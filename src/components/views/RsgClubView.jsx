@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import { createPortal } from 'react-dom';
+import { useNavigate } from 'react-router-dom';
 import {
   Plus,
   Search,
@@ -9,98 +10,7 @@ import {
   Trash2,
   X,
 } from 'lucide-react';
-import { CLUB_EVENTS } from '../../data/dashboardData';
-
-const INITIAL_CLUB_COURSES = [
-  {
-    id: 'course-1',
-    name: 'Oregon Dunes',
-    location: 'Bandon, OR',
-    par: 72,
-    yardage: '7,120 YD',
-    difficulty: 'Coastal Wind',
-    badge: 'RSG Club',
-    plays: 1120,
-    status: 'Active',
-  },
-  {
-    id: 'course-2',
-    name: "Palmer's Place",
-    location: 'Orlando, FL',
-    par: 72,
-    yardage: '7,240 YD',
-    difficulty: 'Championship',
-    badge: '4K LiDAR',
-    plays: 1640,
-    status: 'Active',
-  },
-  {
-    id: 'course-3',
-    name: 'Melbourne Golf Club',
-    location: 'Melbourne, AU',
-    par: 71,
-    yardage: '6,985 YD',
-    difficulty: 'Sandbelt Firm',
-    badge: 'RSG Tour',
-    plays: 980,
-    status: 'Active',
-  },
-  {
-    id: 'course-4',
-    name: "Cog's Corner",
-    location: 'Lemont, IL',
-    par: 72,
-    yardage: '7,050 YD',
-    difficulty: 'Tour Pin',
-    badge: '4K LiDAR',
-    plays: 845,
-    status: 'Active',
-  },
-  {
-    id: 'course-5',
-    name: 'Desert Dunes',
-    location: 'Scottsdale, AZ',
-    par: 72,
-    yardage: '7,310 YD',
-    difficulty: 'Desert Canyon',
-    badge: 'Laser Mapped',
-    plays: 1290,
-    status: 'Active',
-  },
-  {
-    id: 'course-6',
-    name: 'Oak Hill Par 3',
-    location: 'Rochester, NY',
-    par: 54,
-    yardage: '2,480 YD',
-    difficulty: 'Precision Par 3',
-    badge: 'RSG Club',
-    plays: 1410,
-    status: 'Active',
-  },
-  {
-    id: 'course-7',
-    name: 'Pines Paradise',
-    location: 'Pinehurst, NC',
-    par: 70,
-    yardage: '7,190 YD',
-    difficulty: 'Pine Straw',
-    badge: '4K LiDAR',
-    plays: 1035,
-    status: 'Active',
-  },
-  {
-    id: 'course-8',
-    name: 'Coastal Challenge',
-    location: 'Monterey, CA',
-    par: 72,
-    yardage: '7,075 YD',
-    difficulty: 'Ocean Breeze',
-    badge: 'Arena Hub',
-    plays: 1920,
-    status: 'Active',
-  },
-];
+import { CLUB_EVENTS, CLUB_COURSES } from '../../data/dashboardData';
 
 const INITIAL_MEMBERSHIPS = [
   {
@@ -131,13 +41,23 @@ const INITIAL_MEMBERSHIPS = [
   },
 ];
 
-export default function RsgClubView() {
+export default function RsgClubView({
+  events: propEvents,
+  setEvents: propSetEvents,
+  courses: propCourses,
+  setCourses: propSetCourses,
+}) {
+  const navigate = useNavigate();
   const [activeTab, setActiveTab] = useState('courses');
   const [searchQuery, setSearchQuery] = useState('');
 
   // Courses & Play state
-  const [courses, setCourses] = useState(INITIAL_CLUB_COURSES);
-  const [events, setEvents] = useState(CLUB_EVENTS);
+  const [localCourses, setLocalCourses] = useState(CLUB_COURSES);
+  const [localEvents, setLocalEvents] = useState(CLUB_EVENTS);
+  const courses = propCourses ?? localCourses;
+  const setCourses = propSetCourses ?? setLocalCourses;
+  const events = propEvents ?? localEvents;
+  const setEvents = propSetEvents ?? setLocalEvents;
 
   // Membership state
   const [memberships, setMemberships] = useState(INITIAL_MEMBERSHIPS);
@@ -157,7 +77,7 @@ export default function RsgClubView() {
 
   // Add Event Form
   const [eventTitle, setEventTitle] = useState('');
-  const [eventCourse, setEventCourse] = useState(INITIAL_CLUB_COURSES[0].name);
+  const [eventCourse, setEventCourse] = useState(CLUB_COURSES[0].name);
   const [eventMeta, setEventMeta] = useState('18 Holes • HCP');
   const [eventTimeRemaining, setEventTimeRemaining] = useState('5d 00h');
   const [eventPrizePool, setEventPrizePool] = useState('$2,500');
@@ -394,9 +314,18 @@ export default function RsgClubView() {
                   {filteredEvents.map((ev) => (
                     <tr
                       key={ev.id}
-                      className="hover:bg-black/[0.03] dark:hover:bg-white/[0.03] transition-colors"
+                      tabIndex={0}
+                      role="link"
+                      onClick={() => navigate(`/rsg-club/events/${ev.id}`)}
+                      onKeyDown={(e) => {
+                        if (e.key === 'Enter' || e.key === ' ') {
+                          e.preventDefault();
+                          navigate(`/rsg-club/events/${ev.id}`);
+                        }
+                      }}
+                      className="group hover:bg-black/[0.03] dark:hover:bg-white/[0.03] transition-colors cursor-pointer focus:outline-none focus:bg-black/[0.04] dark:focus:bg-white/[0.04]"
                     >
-                      <td className="py-3.5 px-4 font-semibold text-[var(--text-primary)] whitespace-nowrap">
+                      <td className="py-3.5 px-4 font-semibold text-[var(--text-primary)] group-hover:text-red-600 dark:group-hover:text-red-400 transition-colors whitespace-nowrap">
                         <span className="inline-flex items-center gap-2">
                           <Trophy className="w-3.5 h-3.5 text-amber-500 shrink-0" />
                           {ev.title}
@@ -425,9 +354,10 @@ export default function RsgClubView() {
                       <td className="py-3.5 px-4 text-right whitespace-nowrap">
                         <button
                           type="button"
-                          onClick={() =>
-                            setEvents((prev) => prev.filter((item) => item.id !== ev.id))
-                          }
+                          onClick={(e) => {
+                            e.stopPropagation();
+                            setEvents((prev) => prev.filter((item) => item.id !== ev.id));
+                          }}
                           className="p-1.5 rounded-lg text-[var(--text-muted)] hover:text-red-500 hover:bg-red-500/10 transition-colors cursor-pointer"
                           title="Remove event"
                         >
@@ -480,12 +410,21 @@ export default function RsgClubView() {
                   {filteredCourses.map((course, idx) => (
                     <tr
                       key={course.id}
-                      className="hover:bg-black/[0.03] dark:hover:bg-white/[0.03] transition-colors"
+                      tabIndex={0}
+                      role="link"
+                      onClick={() => navigate(`/rsg-club/courses/${course.id}`)}
+                      onKeyDown={(e) => {
+                        if (e.key === 'Enter' || e.key === ' ') {
+                          e.preventDefault();
+                          navigate(`/rsg-club/courses/${course.id}`);
+                        }
+                      }}
+                      className="group hover:bg-black/[0.03] dark:hover:bg-white/[0.03] transition-colors cursor-pointer focus:outline-none focus:bg-black/[0.04] dark:focus:bg-white/[0.04]"
                     >
                       <td className="py-3.5 px-4 font-mono-tech font-semibold text-[var(--text-secondary)] whitespace-nowrap">
                         #{String(idx + 1).padStart(3, '0')}
                       </td>
-                      <td className="py-3.5 px-4 font-semibold text-[var(--text-primary)] whitespace-nowrap">
+                      <td className="py-3.5 px-4 font-semibold text-[var(--text-primary)] group-hover:text-red-600 dark:group-hover:text-red-400 transition-colors whitespace-nowrap">
                         <span className="inline-flex items-center gap-2">
                           <MapPin className="w-3.5 h-3.5 text-red-500 shrink-0" />
                           {course.name}
@@ -511,9 +450,10 @@ export default function RsgClubView() {
                       <td className="py-3.5 px-4 text-right whitespace-nowrap">
                         <button
                           type="button"
-                          onClick={() =>
-                            setCourses((prev) => prev.filter((c) => c.id !== course.id))
-                          }
+                          onClick={(e) => {
+                            e.stopPropagation();
+                            setCourses((prev) => prev.filter((c) => c.id !== course.id));
+                          }}
                           className="p-1.5 rounded-lg text-[var(--text-muted)] hover:text-red-500 hover:bg-red-500/10 transition-colors cursor-pointer"
                           title="Remove course"
                         >

@@ -26,17 +26,17 @@
 :root {
   color-scheme: dark;
   --bg-backdrop: #0e131c;
-  --bg-canvas: #171c26;
-  --bg-card: rgba(31, 38, 52, 0.76);
-  --bg-card-solid: #1f2634;
-  --bg-elevated: rgba(40, 49, 66, 0.72);
-  --bg-elevated-hover: rgba(50, 61, 80, 0.86);
-  --border-subtle: rgba(255, 255, 255, 0.08);
-  --border-strong: rgba(255, 255, 255, 0.14);
+  --bg-canvas: #111620;
+  --bg-card: linear-gradient(145deg, rgba(255, 255, 255, 0.11) 0%, rgba(255, 255, 255, 0.04) 55%, rgba(15, 23, 42, 0.36) 100%);
+  --bg-card-solid: #1a2130;
+  --bg-elevated: rgba(255, 255, 255, 0.08);
+  --bg-elevated-hover: rgba(255, 255, 255, 0.14);
+  --border-subtle: rgba(255, 255, 255, 0.16);
+  --border-strong: rgba(255, 255, 255, 0.28);
   --text-primary: #f8fafc;
   --text-secondary: #cbd5e1;
   --text-muted: #94a3b8;
-  --glass-shadow: 0 12px 32px -8px rgba(0, 0, 0, 0.48), inset 0 1px 0 rgba(255, 255, 255, 0.06);
+  --glass-shadow: 0 20px 44px -14px rgba(0, 0, 0, 0.65), inset 0 1px 0 rgba(255, 255, 255, 0.25), inset 0 0 0 1px rgba(255, 255, 255, 0.05);
 }
 
 :root[data-theme="light"] {
@@ -87,13 +87,26 @@ h3 {
 }
 
 /* Glassmorphic Surfaces */
+:root:not([data-theme="light"]) body {
+  background-image:
+    radial-gradient(circle at 18% 15%, rgba(220, 38, 38, 0.16) 0%, transparent 42%),
+    radial-gradient(circle at 82% 25%, rgba(56, 189, 248, 0.13) 0%, transparent 45%),
+    radial-gradient(circle at 60% 85%, rgba(16, 185, 129, 0.12) 0%, transparent 48%);
+  background-attachment: fixed;
+}
+
 .glass-card {
   background: var(--bg-card);
-  backdrop-filter: blur(16px);
-  -webkit-backdrop-filter: blur(16px);
+  backdrop-filter: blur(24px) saturate(160%);
+  -webkit-backdrop-filter: blur(24px) saturate(160%);
   border: 1px solid var(--border-subtle);
   box-shadow: var(--glass-shadow);
   transition: border-color 0.2s ease, transform 0.2s ease, box-shadow 0.2s ease;
+}
+
+[data-theme="light"] .glass-card {
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
 }
 
 .glass-card-hover:hover {
@@ -104,8 +117,8 @@ h3 {
 
 .glass-elevated {
   background: var(--bg-elevated);
-  backdrop-filter: blur(12px);
-  -webkit-backdrop-filter: blur(12px);
+  backdrop-filter: blur(16px) saturate(150%);
+  -webkit-backdrop-filter: blur(16px) saturate(150%);
   border: 1px solid var(--border-subtle);
 }
 
@@ -138,6 +151,7 @@ h3 {
   border: 1px solid rgba(255, 255, 255, 0.16);
   box-shadow: 0 6px 20px -4px rgba(220, 38, 38, 0.48), inset 0 1px 0 rgba(255, 255, 255, 0.22);
 }
+
 .glass-btn-primary:hover {
   filter: brightness(1.07);
   transform: translateY(-1px);
